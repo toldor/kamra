@@ -2,6 +2,11 @@
 
 A kiadások a [Semantic Versioning](https://semver.org/) szerint számozódnak; a `1.0.0` előtti változatok fejlesztési mérföldkövek. Minden kiadás git taggel jelölt.
 
+## [Unreleased]
+
+### Módosítva
+- A tesztfiók-betöltő (`tests/perf/demo-seed.mjs`) életszerű háztartást tölt be: 35 készlettétel, 3 minimumszint, 3 bevásárlólista-tétel; legalább 5 elkészíthető receptet ellenőriz. A `tomi@pelda.hu` mellett a bírálói `teszt_1@pelda.hu` fiókhoz is használható; az újratöltés a [deploy_runbook.md](../05_security_ops/deploy_runbook.md) „Élő példány” 9. lépésében.
+
 ## [0.9.0] – 2026-11-22 – Élő, nyilvános kitelepítés
 
 Élő, nyilvános HTTPS-kitelepítés (a témavezető 2026-11-21-i kérése) és a hozzá kellő kódoldali feltételek. Részletek: [ADR-0014](../02_architecture/adr/0014-elo-kitelepites-azure-caddy.md), [deploy_runbook.md](../05_security_ops/deploy_runbook.md) „Élő példány (Azure)”, [manual_tests.md](../04_quality/manual_tests.md) MT-05, MT-06, [P-36 – P-37](../07_ai/prompt_log.md), [V-105 – V-108](../07_ai/verification_log.md).
