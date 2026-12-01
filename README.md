@@ -256,7 +256,7 @@ Az e2e tesztekhez a tesztelt Api-t emelt bejelentkezési limittel érdemes indí
 | 2. lépcső | AI-alapú egy mondatos készletbevitel | Kész (`v0.5.0`, nov. 8.; eredeti cél: nov. 3.) |
 | 3. lépcső | Olvasási célú chat és mérési funkciók | Kész (`v0.6.0`, nov. 12.) |
 | Bővítések | Receptötlet a chatből (Stretch 1), kinézet és kezelhetőség (Stretch 3), a mérőszámok lekérdezése | Kész (`v0.7.0`, nov. 16.; `v0.8.0`, nov. 17–19.) |
-| Lezárás | Teljesítménymérés, demóforgatókönyv, önértékelés; élő, publikus HTTPS-kitelepítés; a felhasználói kipróbálás 2. köre; javított dolgozat és alkalmazás | Folyamatban (nov. 20.: az első teljes dolgozat, kész; nov. 22.: az élő példány, kész, `v0.9.0`; dec. 4.: a javított változat; dec. 11.: a végleges változat) |
+| Lezárás | Teljesítménymérés, demóforgatókönyv, önértékelés; élő, publikus HTTPS-kitelepítés; a felhasználói kipróbálás 2. köre; javított dolgozat és alkalmazás | Folyamatban (nov. 20.: az első teljes dolgozat, kész; nov. 22.: az élő példány, kész, `v0.9.0`; nov. 30.: a felhasználói kipróbálás 2. köre, kész; dec. 4.: a javított változat; dec. 11.: a végleges változat) |
 
 ## Biztonsági és minőségi alapelvek
 
