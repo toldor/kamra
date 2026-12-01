@@ -8,7 +8,7 @@ Azt vizsgálja, hogy a célcsoportba tartozó felhasználó a valós feladatát 
 |---|---|---|---|---|
 | 1. | 2026. okt. 26. – nov. 1. | `v0.4.0` | A determinisztikus út: készlet, „Mit főzzek?”, főzés, bevásárlólista, saját recept (US-1, US-3, US-4, US-5) | 4 fő (U1–U4) |
 | 2. | 2026. nov. 30. | `v0.9.0`, az élő példányon | Az 1. kör forgatókönyvei (S1–S5) az 1. kör javításainak és az új felületnek az ellenőrzésére, és a beépített MI-funkciók: chat (S6), mondatos bevitel (S7), receptötlet (S8) (US-2, US-6, Stretch 1) | 3 fő |
-| Újratesztelés | dec. 4. előtt | a javított változat | Az 1–2. körben talált elakadások javítása után ugyanazok a forgatókönyvek | aki vállalja |
+| Újratesztelés | dec. 5–11. (a lezárásban) | a javított változat | A 2. kör megértési észrevételeinek (K1–K3) javítása után az érintett forgatókönyvek (S1, S2, S6, S7) | aki vállalja |
 
 ## Résztvevők
 
@@ -65,7 +65,7 @@ A feladatok célt adnak, nem lépéseket. Mindegyik a résztvevő saját fiókj�
 ## Eredmények, javítás és újratesztelés
 
 - Az 1. kör után (nov. 1.) az elakadások egy listába kerülnek súlyosság szerint: **blokkoló** (a feladat nem sikerült), **zavaró** (sikerült, de segítséggel vagy hosszú elakadással), **kozmetikai**.
-- A blokkoló és a zavaró elakadások a `v0.6.0`-ban (nov. 12.) javultak; mindegyikhez teszt készül, és a javítás a 2. körben vagy a dec. 4. előtti újrateszteléskor ugyanazzal a forgatókönyvvel ellenőrződik.
+- A blokkoló és a zavaró elakadások a `v0.6.0`-ban (nov. 12.) javultak; mindegyikhez teszt készül, és a javítás a 2. körben (nov. 30.) ugyanazzal a forgatókönyvvel ellenőrződött.
 - Az eredmények és a javítások ebbe a fájlba kerülnek („Eredmények – 1. kör”), és a dolgozat Értékelés fejezetébe. Ha valamelyik kör kevesebb résztvevővel zajlik, ezt itt jelezzük.
 
 ## Eredmények – 1. kör
@@ -93,4 +93,4 @@ A feladatok célt adnak, nem lépéseket. Mindegyik a résztvevő saját fiókj�
 - **Kívánság (nem elakadás, U2):** darab és tömeg közötti átváltás; a hozzávaló dimenziója rögzített ([data_model.md](../03_design/data_model.md), [ADR-0002](../02_architecture/adr/0002-fix-atvalthato-mertekegysegek.md)), ezért továbbfejlesztési lehetőség ([scope_contract.md](../01_product/scope_contract.md)).
 - **Az MI-funkciók (S6–S8):** a feladatok sikerültek; az MI kimenetének helyességét és a kézi javításokat feladatonként nem rögzítettük.
 - **Korlát:** a tervezett résztvevőnkénti jegyzőkönyv (feladatonkénti idő, elakadás, az MI-kimenet értékelése) nem készült el; az eredmény a moderátor összesítése és a résztvevők szabad szöveges visszajelzése. A záró kérdésekre adott válaszok ebben vannak, kérdésenként nem különítettük el őket.
-- **Döntés a K1–K3-ról:** a javítási javaslat után kerül ide.
+- **Döntés a K1–K3-ról (a fejlesztő, 2026-12-01):** a javítás és az újratesztelés a dec. 5–11-i lezárásba kerül; blokkoló elakadás nincs, a dec. 4-i mérföldkő nem várt rá.
