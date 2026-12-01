@@ -56,7 +56,7 @@ Elkészült mindhárom lépcső: a determinisztikus mag, az egy mondatos bevitel
 
 Az aktuális képességállapot: [capability map](docs/01_product/capability_map.md).
 
-A `v0.6.0` (chat, az UAT 1. kör javításai) nov. 12-én, a `v0.7.0` (receptötlet a chatből, Stretch 1) nov. 16-án, a `v0.8.0` (kinézet és kezelhetőség, a mérőszámok lekérdezése, CAP-12) nov. 19-én, a `v0.9.0` (élő, nyilvános HTTPS-kitelepítés, meghívókódos regisztráció) nov. 22-én elkészült. A feature freeze nov. 20. óta érvényes: csak javítás és dokumentáció kerül be. Következő mérföldkő: **dec. 4.** – a felhasználói kipróbálás 2. köre az élő példányon (nov. 25–27.), a javítások és az újratesztelés; utána **dec. 11.** – a végleges változat. Az első felhasználói kipróbálás nov. 1-jén lezajlott ([UAT](docs/04_quality/uat.md)). A teljes ütemezés: [scope_contract.md](docs/01_product/scope_contract.md) (3. Korlátok / Idő).
+A `v0.6.0` (chat, az UAT 1. kör javításai) nov. 12-én, a `v0.7.0` (receptötlet a chatből, Stretch 1) nov. 16-án, a `v0.8.0` (kinézet és kezelhetőség, a mérőszámok lekérdezése, CAP-12) nov. 19-én, a `v0.9.0` (élő, nyilvános HTTPS-kitelepítés, meghívókódos regisztráció) nov. 22-én elkészült. A feature freeze nov. 20. óta érvényes: csak javítás és dokumentáció kerül be. Következő mérföldkő: **dec. 4.** – a felhasználói kipróbálás 2. köre az élő példányon (nov. 30., 3 fő, kész), a javítások és az újratesztelés; utána **dec. 11.** – a végleges változat. Az első felhasználói kipróbálás nov. 1-jén lezajlott ([UAT](docs/04_quality/uat.md)). A teljes ütemezés: [scope_contract.md](docs/01_product/scope_contract.md) (3. Korlátok / Idő).
 
 ## Használat röviden
 
