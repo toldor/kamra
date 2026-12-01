@@ -7,8 +7,8 @@ Azt vizsgálja, hogy a célcsoportba tartozó felhasználó a valós feladatát 
 | Kör | Időszak | Verzió | Tartalom | Résztvevők |
 |---|---|---|---|---|
 | 1. | 2026. okt. 26. – nov. 1. | `v0.4.0` | A determinisztikus út: készlet, „Mit főzzek?”, főzés, bevásárlólista, saját recept (US-1, US-3, US-4, US-5) | 4 fő (U1–U4) |
-| 2. | 2026. nov. 25–27. | a `v0.8.0` funkciói az élő példányon (`feature/live-deploy`, a `v0.9.0` jelöltje) | Az 1. kör forgatókönyvei (S1–S5) az 1. kör javításainak és az új felületnek az ellenőrzésére, és a beépített MI-funkciók: chat (S6), mondatos bevitel (S7), receptötlet (S8) (US-2, US-6, Stretch 1) | 3–4 fő ugyanezek közül |
-| Újratesztelés | dec. 4. előtt | a javított változat | Az 1–2. körben talált elakadások javítása után ugyanazok a forgatókönyvek | aki vállalja |
+| 2. | 2026. nov. 30. | `v0.9.0`, az élő példányon | Az 1. kör forgatókönyvei (S1–S5) az 1. kör javításainak és az új felületnek az ellenőrzésére, és a beépített MI-funkciók: chat (S6), mondatos bevitel (S7), receptötlet (S8) (US-2, US-6, Stretch 1) | 3 fő |
+| Újratesztelés | dec. 5–11. (a lezárásban) | a javított változat | A 2. kör megértési észrevételeinek (K1–K3) javítása után az érintett forgatókönyvek (S1, S2, S6, S7) | aki vállalja |
 
 ## Résztvevők
 
@@ -43,7 +43,7 @@ A feladatok célt adnak, nem lépéseket. Mindegyik a résztvevő saját fiókj�
 | S4 | „A nagymamád zabtejes kakaóját szereted. Vedd fel receptként, hogy a Kamra is ajánlhassa.” Kártya: 1 adag – 250 ml zabtej, 1 dkg kakaópor, 1 teáskanál (5 g) cukor. | A zabtej nincs a listán | A recept mentve a zabtejjel mint saját hozzávalóval | US-3 saját recept, 4. flow |
 | S5 | Telefonnézetben: „Vegyél fel még egy receptet, a kedvenc szendvicsedet.” Félúton a moderátor: „Most hívtak, tedd le a telefont.” – frissíti az oldalt –, „Folytasd.” Utána: „Az egyik receptet sosem főznéd meg. Vedd ki, hogy ne ajánlja.” | 360 px; az S4 utáni állapot | A félbehagyott recept visszatöltve és mentve; egy recept archiválva | M14, US-3 archiválás, a 4. levél „mobil, megszakadt művelet” kérése |
 | S6 | Csak a 2. körben: „Kérdezd meg a Kamrát, mi jár le hamarosan, és mit főzhetsz belőle.” | Az S1–S3 utáni készlet, bekapcsolt chat | A válasz megnevez egy hamarosan lejáró tételt és egy receptet a saját adatokból; semmi nem módosul | US-6, [ux_flows.md](../01_product/ux_flows.md) 5. |
-| S7 | Csak a 2. körben: „Hazafelé beugrottál a boltba. Rögzítsd gyorsan, egy mondatban, amit vettél.” Kártya: 1 kg finomliszt, 20 dkg trappista sajt, 2 dl tejföl. „A tejföl pénteken jár le.” | Az S1–S6 utáni állapot, bekapcsolt mondatos bevitel | Mind a három tétel a készletben a helyes mennyiséggel; a tejföl lejárata a következő péntek (a scope_contract US-2 szabálya: a hét napja a következő ilyen nap; a 2026-11-25-i körben nov. 27.; a „jövő péntek” helyett, mert az két napot is jelenthet) | US-2, [ux_flows.md](../01_product/ux_flows.md) 1. (mondatos ág) |
+| S7 | Csak a 2. körben: „Hazafelé beugrottál a boltba. Rögzítsd gyorsan, egy mondatban, amit vettél.” Kártya: 1 kg finomliszt, 20 dkg trappista sajt, 2 dl tejföl. „A tejföl pénteken jár le.” | Az S1–S6 utáni állapot, bekapcsolt mondatos bevitel | Mind a három tétel a készletben a helyes mennyiséggel; a tejföl lejárata a következő péntek (a scope_contract US-2 szabálya: a hét napja a következő ilyen nap; a 2026-11-30-i körben dec. 4.; a „jövő péntek” helyett, mert az két napot is jelenthet) | US-2, [ux_flows.md](../01_product/ux_flows.md) 1. (mondatos ág) |
 | S8 | Csak a 2. körben: „Kérj a Kamrától egy receptötletet abból, ami otthon van, és ha tetszik, tedd el a receptjeid közé.” | Az S7 utáni készlet, bekapcsolt chat | Egy receptötlet mentve, „AI-javasolt” címkével a Receptek között | Stretch 1, [ux_flows.md](../01_product/ux_flows.md) 5. (5. lépés) |
 
 ## Mérés
@@ -65,7 +65,7 @@ A feladatok célt adnak, nem lépéseket. Mindegyik a résztvevő saját fiókj�
 ## Eredmények, javítás és újratesztelés
 
 - Az 1. kör után (nov. 1.) az elakadások egy listába kerülnek súlyosság szerint: **blokkoló** (a feladat nem sikerült), **zavaró** (sikerült, de segítséggel vagy hosszú elakadással), **kozmetikai**.
-- A blokkoló és a zavaró elakadások a `v0.6.0`-ban (nov. 12.) javultak; mindegyikhez teszt készül, és a javítás a 2. körben vagy a dec. 4. előtti újrateszteléskor ugyanazzal a forgatókönyvvel ellenőrződik.
+- A blokkoló és a zavaró elakadások a `v0.6.0`-ban (nov. 12.) javultak; mindegyikhez teszt készül, és a javítás a 2. körben (nov. 30.) ugyanazzal a forgatókönyvvel ellenőrződött.
 - Az eredmények és a javítások ebbe a fájlba kerülnek („Eredmények – 1. kör”), és a dolgozat Értékelés fejezetébe. Ha valamelyik kör kevesebb résztvevővel zajlik, ezt itt jelezzük.
 
 ## Eredmények – 1. kör
@@ -76,3 +76,21 @@ A feladatok célt adnak, nem lépéseket. Mindegyik a résztvevő saját fiókj�
 - **Visszajelzés:** a felület tetszett. Kívánság (egy résztvevő): a Receptek oldalon kis címke mutassa, hogy minden hozzávaló megvan-e.
 - **Korlát:** résztvevőnkénti, forgatókönyvenkénti jegyzőkönyv (idő, elakadás, idézet) és a három záró kérdés válaszai nem készültek; az eredmény a moderátor összesítése. Az L1 és az L2 megfigyelését külön nem rögzítettük; mindkettő a `v0.6.0`-ban javult, teszttel. A 2. körben a jegyzőkönyv résztvevőnként készül.
 - **Döntés a kívánságról:** nem elakadás, ezért nem kerül a `v0.6.0` javításai közé; a „Csak az elkészíthetők” szűrővel együtt későbbi továbbfejlesztési lehetőség ([scope_contract.md](../01_product/scope_contract.md), Későbbi továbbfejlesztési lehetőségek).
+
+## Eredmények – 2. kör
+
+- **Időpont, verzió:** 2026. nov. 30., `v0.9.0`, az élő példányon, személyesen; a résztvevők meghívókóddal saját fiókot regisztráltak.
+- **Résztvevők:** 3 fő (U1–U3), mind a nyolc forgatókönyv (S1–S8).
+- **Eredmény:** a moderátor összesítése szerint mindhárom résztvevő mind a nyolc feladatot teljesítette; blokkoló elakadás nem volt.
+- **Visszajelzés (résztvevőnként):**
+  - U1: tetszett, a használat nem volt nehézkes. Elsőre úgy értette, hogy a „Mit főzzek?” oldalon csak akkor jelenik meg recept, ha van hamarosan lejáró tétel.
+  - U2: tetszett. Kívánság: szabadabb mértékegység, például a kenyér kilogrammban is.
+  - U3: tetszett, egyszerű használni, a menüpontok egyértelműek; a kinézet tetszik, de „picit túl egyszerű”. Nem volt egyértelmű, hol lehet új tételt felvenni, és az sem, hogy a két MI-funkció mást tud: a vásárlást csak a mondatos bevitel menti, a Kérdezz oldal nem.
+- **Észrevételek:** blokkoló nincs; zavarót a definíció szerint nem tudunk kimutatni, mert az elakadások hosszát nem rögzítettük. Megértési (kozmetikai) észrevételek:
+  - **K1 – „Mit főzzek?” (U1):** minden elkészíthető és majdnem elkészíthető recept megjelenik, a hamarosan lejáró tételek csak a sorrendet adják (US-3); az oldal ezt a szabályt nem mondja ki.
+  - **K2 – új tétel a Készleten (U3):** a felvétel helye nem volt egyértelmű.
+  - **K3 – a két MI-funkció (U3):** a Kérdezz csak olvas (US-6, [ADR-0010](../02_architecture/adr/0010-mcp-integracio.md)), a vásárlást a Készlet oldal mondatos bevitele menti (US-2); a felület ezt nem mondja ki.
+- **Kívánság (nem elakadás, U2):** darab és tömeg közötti átváltás; a hozzávaló dimenziója rögzített ([data_model.md](../03_design/data_model.md), [ADR-0002](../02_architecture/adr/0002-fix-atvalthato-mertekegysegek.md)), ezért továbbfejlesztési lehetőség ([scope_contract.md](../01_product/scope_contract.md)).
+- **Az MI-funkciók (S6–S8):** a feladatok sikerültek; az MI kimenetének helyességét és a kézi javításokat feladatonként nem rögzítettük.
+- **Korlát:** a tervezett résztvevőnkénti jegyzőkönyv (feladatonkénti idő, elakadás, az MI-kimenet értékelése) nem készült el; az eredmény a moderátor összesítése és a résztvevők szabad szöveges visszajelzése. A záró kérdésekre adott válaszok ebben vannak, kérdésenként nem különítettük el őket.
+- **Döntés a K1–K3-ról (a fejlesztő, 2026-12-01):** a javítás és az újratesztelés a dec. 5–11-i lezárásba kerül; blokkoló elakadás nincs, a dec. 4-i mérföldkő nem várt rá.

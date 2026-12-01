@@ -97,4 +97,4 @@ Rövidítések a tesztoszlopban – Unit: `tests/KamraApp.Unit.Tests`, Int.: `te
 | NF-4 | Domain + Application sorlefedettség ≥ 80%, CI-ban mérve | CI `backend` job, a lefedettségi kapu | Megvalósítva |
 | NF-5 | Nincs secret a repóban; függőség-sérülékenységi vizsgálat a CI-ban | CI `secrets` (gitleaks), NuGet- és npm-audit ([V-51](../07_ai/verification_log.md)) | Megvalósítva |
 | NF-7 | Az ajánlás p95 ≤ 300 ms 10 párhuzamos felhasználónál (QA-5, S-3) | [performance.md](performance.md): p95 18–22 ms, 0 hiba; [V-103](../07_ai/verification_log.md) | Megvalósítva (mérve, nem CI-teszt) |
-| NF-6 | Felhasználói kipróbálás a célcsoporttal | [uat.md](uat.md) | Részben – az 1. kör kész ([uat.md](uat.md), „Eredmények – 1. kör”); a 2. kör a feature freeze után |
+| NF-6 | Felhasználói kipróbálás a célcsoporttal | [uat.md](uat.md) | Kész – két kör: nov. 1., 4 résztvevő, és nov. 30., az élő példányon, 3 résztvevő ([uat.md](uat.md), „Eredmények – 1. kör” és „Eredmények – 2. kör”) |

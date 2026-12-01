@@ -130,15 +130,24 @@ A döntés és az alternatívák: [ADR-0014](../02_architecture/adr/0014-elo-kit
    Az élő példány külön Gemini-kulcsot kap (ugyanazon az előre fizetett kereten), hogy a helyitől függetlenül visszavonható legyen. A meghívókódot (`grep '^Auth__InviteCode=' .env`) a jelszókezelőbe kell menteni. A `COMPOSE_FILE` miatt minden további `docker compose` parancs a prod felülíró fájllal együtt fut.
 7. **Indítás:** `docker compose up -d --build` (MT-05: 3 p 12 mp, ebből a két image buildje kb. 169 mp; futás közben kb. 380 MiB RAM és 150 MiB swap).
 8. **Ellenőrzés:** a VM-en `curl -sS https://kamra-demo.austriaeast.cloudapp.azure.com/health` → `Healthy`; a tanúsítvány: `docker compose logs caddy | grep -iE "certificate obtained|error"`. Kívülről (PowerShell): `curl.exe -s -D - -o NUL https://kamra-demo.austriaeast.cloudapp.azure.com/api/v1/auth/antiforgery` → `200`, `Strict-Transport-Security`, a süti `secure`; `curl.exe -sI http://kamra-demo.austriaeast.cloudapp.azure.com` → `308`; a 8080-as és az 5432-es port zárt (`Test-NetConnection … -Port 8080`).
-9. **Tesztfiók** (a saját gépről, a repó gyökerében, Node 24):
+9. **Tesztfiókok** (a saját gépről, a repó gyökerében, Node 24): `tomi@pelda.hu` a témavezetőnek, `teszt_1@pelda.hu` a bírálóknak (a belépési adatok a leadott elektronikus mellékletben). Mindkettő ugyanazt a készletet kapja: 35 tétel hűtőben, kamrában és fagyasztóban, 5 hamarosan lejáró és 1 lejárt, 3 minimumszint, 3 bevásárlólista-tétel; az ajánló 8 elkészíthető és 10 majdnem elkészíthető receptet mutat. A lejáratok a betöltés napjához igazodnak, ezért egy bemutató vagy bírálat előtt a fiókot újra kell tölteni (lent). Fiókonként:
    ```powershell
    $env:BASE_URL = "https://kamra-demo.austriaeast.cloudapp.azure.com"
-   $env:DEMO_PASSWORD = Read-Host "tomi@pelda.hu jelszava" -MaskInput
+   $env:DEMO_EMAIL = "teszt_1@pelda.hu"   # vagy tomi@pelda.hu (ez az alapértelmezés)
+   $env:DEMO_PASSWORD = Read-Host "A fiók jelszava" -MaskInput
    $env:INVITE_CODE = Read-Host "Meghívókód" -MaskInput
    node tests/perf/demo-seed.mjs
-   Remove-Item Env:DEMO_PASSWORD, Env:INVITE_CODE, Env:BASE_URL
+   Remove-Item Env:DEMO_PASSWORD, Env:INVITE_CODE, Env:BASE_URL, Env:DEMO_EMAIL
    ```
-   Kilépési kód: 0 betöltve, 2 a fiók már létezik (előbb az adatbázis visszaállítása kell), 1 minden más hiba.
+   Kilépési kód: 0 betöltve, 2 a fiók már létezik, 1 minden más hiba.
+
+   **Újratöltés:** mentés (`~/backup.sh`), utána a VM-en a fiók törlése a háztartásával és minden adatával együtt (a kapcsolatok `ON DELETE CASCADE`-esek):
+   ```bash
+   docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1' <<'SQL'
+   DELETE FROM "AspNetUsers" WHERE lower("Email") = 'teszt_1@pelda.hu' RETURNING "Email";
+   SQL
+   ```
+   majd a fenti betöltés ugyanazzal a jelszóval.
 
 ### Napi mentés
 
