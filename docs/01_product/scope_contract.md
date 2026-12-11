@@ -90,7 +90,7 @@ A story-k prioritási sorrendben, három lépcsőben készülnek. Minden lépcs�
 Sorrendben, az MVP Definition of Done teljesülése után:
 
 1. **AI-receptötlet mentése:** az AI által generált recept szerkeszthető űrlapon jelenik meg, és jóváhagyás után „AI-javasolt” forrásjelöléssel a receptek közé menthető. Mentés után az ajánlásban ugyanúgy szerepel, mint bármely más recept. **Megvalósítva (`v0.7.0`, 2026-11-16):** a receptötletet a Kérdezz oldalon lehet kérni; a modell a `propose_recipe` függvénnyel adja (nem MCP-eszköz, nem olvas, nem ír), a „Szerkesztés és mentés” gomb az „Új recept” űrlapra viszi, a mentett recept „AI-javasolt” címkét kap ([ADR-0010](../02_architecture/adr/0010-mcp-integracio.md) 9., [P-28](../07_ai/prompt_log.md)).
-2. **Kipipált tételből készletbevitel:** a bevásárlólistán kipipált tétel előre kitöltött készletbeviteli formot nyit (hozzávaló, mennyiség, egység), amit a felhasználó lejárattal kiegészítve ment.
+2. **Kipipált tételből készletbevitel:** a bevásárlólistán kipipált tétel előre kitöltött készletbeviteli formot nyit (hozzávaló, mennyiség, egység), amit a felhasználó lejárattal kiegészítve ment. **Nem készült el** (a freeze előtt nem fért bele); a továbbfejlesztési lehetőségek közé került (lásd lent).
 3. **Kinézet és kezelhetőség** (a fejlesztő kérésére, 2026-11-17; **megvalósítva, `v0.8.0`**): Profilom panel és oldal, sötét téma, ragadós fejléc és 1024 px alatt alsó menüsáv, ikonok és saját lapikon, oldalcímek, „Nincs ilyen oldal”, lejárati csík, helykitöltő sorok, üres állapot ikonok, nyomtatható bevásárlólista, kategóriánkénti rendezés, asztalon összegző sáv, összecsukható beviteli kártyák, receptrács és kétoszlopos bevásárlólista, valamint egy élénkebb Kérdezz oldal ([ADR-0013](../02_architecture/adr/0013-vizualis-rendszer.md) módosítás, [P-29](../07_ai/prompt_log.md)).
 4. **Heti e-mail** (a fejlesztő kérésére, 2026-11-18; **2026-11-21-én visszavonva, nem készül el**): opcionális vasárnap esti levél a jövő héten lejáró tételekről, receptötletekkel. A továbbfejlesztési lehetőségek közé került (lásd lent).
 
@@ -199,6 +199,7 @@ Tudatosan kihagyott, de a jelenlegi tervezéssel összeegyeztethető bővítése
 
 - **AI-os helyettesítés és adagjavaslat:** egy receptnél az AI magyarázattal javasolna helyettesítő hozzávalót („nincs tejföl → görög joghurt”) és adagarányt. A témavezetővel egyeztetett szűkítés (2026. okt.) szerint továbbfejlesztési lehetőség; a szabályalapú adagszámítás (US-4), a jóváhagyott mondatos bevitel (US-2) és a csak olvasó chat (US-6) a vállalás része.
 - **Heti e-mail:** opcionális vasárnap esti levél a jövő héten lejáró tételekről, receptötletekkel a lejáró készletből. A fejlesztő kérésére Stretch 4-ként merült fel (2026-11-18), a freeze előtt nem készült el (2026-11-21). Ehhez e-mail-küldés kellene, ami most hatókörön kívül van (lásd fent).
+- **Kipipált tételből készletbevitel** (Stretch 2, nem készült el): a bevásárlólistán kipipált tétel előre kitöltött készletbeviteli űrlapot nyitna. Ma a megvett tételt a Készlet oldalon kell rögzíteni, kézzel vagy egy mondatban.
 - **Saját „mindig otthon van” lista:** az alaphozzávalók (víz, só, bors) felhasználói bővítése.
 - **Kategóriafüggő „hamarosan lejáró” küszöb:** a fix 2 nap helyett kategóriánként eltérő küszöb.
 - **A kategória-eltarthatóság felhasználói felülírása** a háztartás saját szokásaihoz.
