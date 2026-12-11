@@ -5,6 +5,7 @@ using KamraApp.Infrastructure.Persistence;
 using KamraApp.Infrastructure.Persistence.Seed;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
 
 namespace KamraApp.Integration.Tests;
 
@@ -250,6 +251,63 @@ public class RecipesApiTests(KamraApiFactory factory)
             "FOREIGN KEY (\"HouseholdId\") REFERENCES \"Households\"(\"Id\") ON DELETE CASCADE",
             "FOREIGN KEY (\"RecipeId\") REFERENCES \"Recipes\"(\"Id\")",
             "PRIMARY KEY (\"HouseholdId\", \"RecipeId\")");
+    }
+
+    // V-111 (UAT round 2 accounts on the live instance): one DELETE of the account fails when the household's own
+    // ingredient is in its own recipe; docs/05_security_ops/delete-account.sql removes it and leaves others alone.
+    [Fact]
+    public async Task The_account_deletion_script_removes_a_household_whose_own_ingredient_is_in_its_own_recipe()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var email = ApiClient.NewEmail();
+        var gone = await ApiClient.CreateAsync(factory);
+        (await gone.RegisterAsync(email)).EnsureSuccessStatusCode();
+        await SetUpKakaoAsync(gone);
+        var householdId = (await gone.GetJsonAsync("/api/v1/auth/me")).GetProperty("householdId").GetGuid();
+        var kept = await ApiClient.SignedInAsync(factory);
+        var (keptRecipe, _) = await SetUpKakaoAsync(kept);
+
+        using var scope = factory.Services.CreateScope();
+        await using var connection = new NpgsqlConnection(
+            scope.ServiceProvider.GetRequiredService<KamraDbContext>().Database.GetConnectionString());
+        await connection.OpenAsync(ct);
+
+        await using (var single = await connection.BeginTransactionAsync(ct))
+        {
+            var delete = () => Command(connection, """DELETE FROM "AspNetUsers" WHERE "Email" = @email""", email).ExecuteNonQueryAsync(ct);
+            (await delete.Should().ThrowAsync<PostgresException>()).Which.SqlState.Should().Be(PostgresErrorCodes.ForeignKeyViolation);
+            await single.RollbackAsync(ct);
+        }
+
+        await using (var script = await connection.BeginTransactionAsync(ct))
+        {
+            await Command(connection, "CREATE TEMP TABLE accounts_to_delete (email text) ON COMMIT DROP").ExecuteNonQueryAsync(ct);
+            await Command(connection, "INSERT INTO accounts_to_delete VALUES (@email)", email).ExecuteNonQueryAsync(ct);
+            var sql = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "delete-account.sql"), ct);
+            await Command(connection, sql).ExecuteNonQueryAsync(ct);
+            await script.CommitAsync(ct);
+        }
+
+        var left = Command(connection, """
+            SELECT (SELECT count(*) FROM "AspNetUsers" WHERE "Email" = @email)
+                 + (SELECT count(*) FROM "Households" WHERE "Id" = @household)
+                 + (SELECT count(*) FROM "Ingredients" WHERE "HouseholdId" = @household)
+                 + (SELECT count(*) FROM "Recipes" WHERE "HouseholdId" = @household)
+            """, email);
+        left.Parameters.AddWithValue("household", householdId);
+        (await left.ExecuteScalarAsync(ct)).Should().Be(0L);
+        (await RecipesAsync(kept)).Should().Contain(r => r.GetProperty("id").GetGuid() == keptRecipe);
+    }
+
+    private static NpgsqlCommand Command(NpgsqlConnection connection, string sql, string? email = null)
+    {
+        var command = new NpgsqlCommand(sql, connection);
+        if (email is not null)
+        {
+            command.Parameters.AddWithValue("email", email);
+        }
+
+        return command;
     }
 
     [Theory]
