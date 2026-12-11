@@ -62,7 +62,7 @@ Minden fájl a kóddal együtt frissül (lásd `AGENTS.md` 9. pont).
 | Fájl | Tartalom | Állapot |
 |---|---|---|
 | [test_strategy.md](04_quality/test_strategy.md) | Teszt piramis, mock stratégia, CI quality gate-ek | Kész |
-| [test_report.md](04_quality/test_report.md) | Utolsó futás eredménye, lefedettség, ismert hiányok | Kész (1261 teszt, P1–P20, LLM- és chat-mérés, zöld CI) |
+| [test_report.md](04_quality/test_report.md) | Utolsó futás eredménye, lefedettség, ismert hiányok | Kész (1262 teszt, P1–P20, LLM- és chat-mérés, zöld CI) |
 | [manual_tests.md](04_quality/manual_tests.md) | Kézi tesztjegyzőkönyv (kiírás 5. pont) | Kész (MT-01–MT-07; az élő példány telepítése, visszaállítása és frissítése: MT-05 – MT-07) |
 | [traceability.md](04_quality/traceability.md) | Megfeleltetés: követelmény → flow → végpont és képernyő → teszt | Kész |
 | [uat.md](04_quality/uat.md) | Felhasználói kipróbálás terve, két kör | Kész az 1. körre (nov. 1., 4 résztvevő); a 2. kör az élő példányon (nov. 30., 3 résztvevő) |
@@ -78,6 +78,7 @@ Minden fájl a kóddal együtt frissül (lásd `AGENTS.md` 9. pont).
 | [threat_model.md](05_security_ops/threat_model.md) | STRIDE fenyegetések (≥6), mitigáció, residual risk | Kész (17 fenyegetés, az MI-funkcióké és az élő példányé is) |
 | [privacy_licensing.md](05_security_ops/privacy_licensing.md) | Adatkategóriák, adatáramlás, AI adatküldési szabály, licencek | Kész |
 | [deploy_runbook.md](05_security_ops/deploy_runbook.md) | Deploy lépések, rollback, ≥2 incident forgatókönyv | Kész (3 incidens; tiszta környezetben kipróbálva, MT-02; élő példány az Azure-ban, MT-05, MT-06) |
+| [delete-account.sql](05_security_ops/delete-account.sql) | Az üzemeltetői fióktörlés: fiók, háztartás és minden adata, sorrendben (V-111) | Kész (1 integrációs teszt; az élő példányon használva) |
 | [observability.md](05_security_ops/observability.md) | Naplózás, health check, metrikák, debugging guide | Kész (3 naplóalapú metrika; külön metrikagyűjtő szándékosan nincs) |
 
 ---
