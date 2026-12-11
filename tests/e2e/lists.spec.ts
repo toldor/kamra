@@ -28,6 +28,9 @@ test('the printed shopping list has no band, menu or buttons', async ({ page }) 
   await expect(page.locator('header.band')).toBeHidden()
   await expect(page.getByRole('navigation', { name: 'Oldalak' })).toBeHidden()
   await expect(page.getByRole('button', { name: 'Nyomtatás' })).toBeHidden()
+  // MT-08: only the list is printed, not the minimum levels (nor the suggestions, same rule).
+  await expect(page.getByRole('heading', { name: 'A listád' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Minimumszintek' })).toBeHidden()
 })
 
 // Review T1: in the dark theme the printed list is dark text on white paper, not the screen's light text.
