@@ -192,6 +192,13 @@ export function PantryPage({ onSignedOut }: { onSignedOut: (notice: string) => v
     <main>
       <h1 tabIndex={-1}>Készlet</h1>
       <p role="status" className="notice">{notice}</p>
+      {/* UAT 2. kör K2: where a new item goes in, named above the two cards; outside the side column, so its
+          height (and whether it stays in view, 18.) does not change. */}
+      {quickEntry && (
+        <p className="hint">
+          Új tételt kétféleképp vehetsz fel: mondatban a »Mondatos bevitel« kártyán, vagy egyenként az »Új tétel« űrlapon.
+        </p>
+      )}
 
       {/* C3: the sentence panel, the filters, the new item form and the hint beside the list; stacked on a phone (C2). */}
       <div className="split">

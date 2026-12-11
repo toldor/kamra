@@ -202,7 +202,7 @@ describe('the Kérdezz menu item', () => {
     const calls = backend(false)
     render(<App />)
 
-    await screen.findByRole('link', { name: 'Készlet' })
+    await screen.findAllByRole('link', { name: 'Készlet' })
     await waitFor(() => expect(calls.some((c) => c.key === 'GET /api/v1/chat/availability')).toBe(true))
     expect(screen.queryByRole('link', { name: 'Kérdezz' })).toBeNull()
   })
@@ -211,7 +211,7 @@ describe('the Kérdezz menu item', () => {
     fakeBackend({ 'GET /api/v1/auth/me': [ok({ email: 'tomi@example.com', householdId: 'h-1' })] })
     render(<App />)
 
-    await screen.findByRole('link', { name: 'Készlet' })
+    await screen.findAllByRole('link', { name: 'Készlet' })
     expect(screen.queryByRole('link', { name: 'Kérdezz' })).toBeNull()
   })
 })
@@ -223,8 +223,12 @@ describe('the Kérdezz page', () => {
     render(<App />)
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Kérdezz a kamrádról' })).toBeTruthy()
-    expect(screen.getByText('Kérdezd meg, mi van otthon, mi jár le hamarosan, mit főzhetsz, vagy mi van a bevásárlólistán. ' +
-      'A válaszhoz csak a saját adataidat nézem meg, és semmit nem módosítok.')).toBeTruthy()
+    // UAT 2. kör K3: the page says that the sentence entry on the pantry records a purchase, with a link there.
+    const intro = screen.getByText(/^Kérdezd meg, mi van otthon/)
+    expect(intro.textContent?.replace(/\s+/g, ' ')).toBe('Kérdezd meg, mi van otthon, mi jár le hamarosan, mit főzhetsz, vagy mi van a ' +
+      'bevásárlólistán. A válaszhoz csak a saját adataidat nézem meg, és semmit nem módosítok. Vásárlást a Készlet oldal ' +
+      'mondatos bevitelével rögzíthetsz.')
+    expect(within(intro).getByRole('link', { name: 'Készlet' }).getAttribute('href')).toBe('#/')
     expect(screen.getByText('A beszélgetést nem mentjük el: másik oldalra lépve megmarad, de az oldal újratöltésekor vagy ' +
       'kijelentkezéskor újrakezdődik.')).toBeTruthy()
     for (const example of ['Mi jár le hamarosan?', 'Mit főzhetek abból, ami otthon van?', 'Mi van a bevásárlólistán?',
