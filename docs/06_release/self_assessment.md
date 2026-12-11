@@ -1,6 +1,6 @@
 # Önértékelés
 
-A leadandó csomag v1.2 4.5. pontja szerinti kötelező önértékelés, a 6.3. pont 100 pontos scorecardja alapján. Állapot: 2026-11-24, a `v0.9.0` kiadás után (`main` @ `875149f`, az élő példány is ezen fut). Az első változatot az MI javasolta ([P-31](../07_ai/prompt_log.md)); a pontszámok a fejlesztő értékelését tükrözik, a leadás előtt felülvizsgálva.
+A leadandó csomag v1.2 4.5. pontja szerinti kötelező önértékelés, a 6.3. pont 100 pontos scorecardja alapján. Állapot: 2026-12-12, a `v1.0.0` kiadás előtt (a végleges, leadott változat; az élő példány is ezen fut). Az első változatot az MI javasolta ([P-31](../07_ai/prompt_log.md)); a pontszámok a fejlesztő értékelését tükrözik, a leadás előtt felülvizsgálva.
 
 ## Kapu feltételek
 

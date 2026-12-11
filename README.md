@@ -39,7 +39,7 @@ A projekt célja egy olyan mérnökileg ellenőrizhető rendszer megtervezése �
 4. főzés után következetesen frissíti a készletet;
 5. az AI-t csak ellenőrzött, validált és felhasználói jóváhagyással működő folyamatokban használja.
 
-## Jelenlegi állapot – 2026. november 22.
+## Jelenlegi állapot – 2026. december 12. (`v1.0.0`, végleges)
 
 Elkészült mindhárom lépcső: a determinisztikus mag, az egy mondatos bevitel és a csak olvasó chat, a receptötlet (Stretch 1) és a kinézet bővítése (Stretch 3). Az alkalmazás nyilvános, HTTPS-es élő példányon is fut (Azure VM, Caddy TLS-proxy, meghívókódos regisztráció; telepítés és visszaállítás kipróbálva: [kézi tesztek](docs/04_quality/manual_tests.md) MT-05, MT-06).
 
@@ -56,7 +56,7 @@ Elkészült mindhárom lépcső: a determinisztikus mag, az egy mondatos bevitel
 
 Az aktuális képességállapot: [capability map](docs/01_product/capability_map.md).
 
-A `v0.6.0` (chat, az UAT 1. kör javításai) nov. 12-én, a `v0.7.0` (receptötlet a chatből, Stretch 1) nov. 16-án, a `v0.8.0` (kinézet és kezelhetőség, a mérőszámok lekérdezése, CAP-12) nov. 19-én, a `v0.9.0` (élő, nyilvános HTTPS-kitelepítés, meghívókódos regisztráció) nov. 22-én elkészült. A feature freeze nov. 20. óta érvényes: csak javítás és dokumentáció kerül be. Következő mérföldkő: **dec. 4.** – a felhasználói kipróbálás 2. köre az élő példányon (nov. 30., 3 fő, kész) és a javított dolgozat; utána **dec. 11.** – a 2. kör észrevételeinek javítása és újratesztelése, a végleges változat. Az első felhasználói kipróbálás nov. 1-jén lezajlott ([UAT](docs/04_quality/uat.md)). A teljes ütemezés: [scope_contract.md](docs/01_product/scope_contract.md) (3. Korlátok / Idő).
+A `v0.6.0` (chat, az UAT 1. kör javításai) nov. 12-én, a `v0.7.0` (receptötlet a chatből, Stretch 1) nov. 16-án, a `v0.8.0` (kinézet és kezelhetőség, a mérőszámok lekérdezése, CAP-12) nov. 19-én, a `v0.9.0` (élő, nyilvános HTTPS-kitelepítés, meghívókódos regisztráció) nov. 22-én, a `v1.0.0` (az UAT 2. kör észrevételeinek javítása, végleges változat) dec. 12-én elkészült. A feature freeze nov. 20. óta érvényes: csak javítás és dokumentáció kerül be. A felhasználói kipróbálás 2. köre nov. 30-án az élő példányon lezajlott (3 fő), a megértési észrevételei (K1–K3) a `v1.0.0`-ban javítva. Hátravan: **dec. 12–19.** a témavezetői kipróbálás az élő példányon, **dec. 19.** a hivatalos leadás. Az első felhasználói kipróbálás nov. 1-jén lezajlott ([UAT](docs/04_quality/uat.md)). A teljes ütemezés: [scope_contract.md](docs/01_product/scope_contract.md) (3. Korlátok / Idő).
 
 ## Használat röviden
 
@@ -256,7 +256,7 @@ Az e2e tesztekhez a tesztelt Api-t emelt bejelentkezési limittel érdemes indí
 | 2. lépcső | AI-alapú egy mondatos készletbevitel | Kész (`v0.5.0`, nov. 8.; eredeti cél: nov. 3.) |
 | 3. lépcső | Olvasási célú chat és mérési funkciók | Kész (`v0.6.0`, nov. 12.) |
 | Bővítések | Receptötlet a chatből (Stretch 1), kinézet és kezelhetőség (Stretch 3), a mérőszámok lekérdezése | Kész (`v0.7.0`, nov. 16.; `v0.8.0`, nov. 17–19.) |
-| Lezárás | Teljesítménymérés, demóforgatókönyv, önértékelés; élő, publikus HTTPS-kitelepítés; a felhasználói kipróbálás 2. köre; javított dolgozat és alkalmazás | Folyamatban (nov. 20.: az első teljes dolgozat, kész; nov. 22.: az élő példány, kész, `v0.9.0`; nov. 30.: a felhasználói kipróbálás 2. köre, kész; dec. 4.: a javított változat; dec. 11.: a végleges változat) |
+| Lezárás | Teljesítménymérés, demóforgatókönyv, önértékelés; élő, publikus HTTPS-kitelepítés; a felhasználói kipróbálás 2. köre; javított dolgozat és alkalmazás | Kész (nov. 20.: az első teljes dolgozat; nov. 22.: az élő példány, `v0.9.0`; nov. 30.: a felhasználói kipróbálás 2. köre; dec. 4.: a javított dolgozat; dec. 12.: a végleges változat, `v1.0.0`) |
 
 ## Biztonsági és minőségi alapelvek
 
