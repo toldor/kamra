@@ -51,8 +51,9 @@ public sealed class KamraDbContext(DbContextOptions<KamraDbContext> options)
             household.HasOne<AppUser>().WithOne().HasForeignKey<Household>(h => h.OwnerUserId).OnDelete(DeleteBehavior.Cascade);
         });
 
-        // ADR-0003 / data_model.md. Enums are stored as text. Ingredient references use NO ACTION (checked at
-        // the end of the statement), so deleting a household can cascade to its items and own ingredients.
+        // ADR-0003 / data_model.md. Enums are stored as text. Ingredient references use NO ACTION. A household's
+        // cascades run one branch at a time, so an own ingredient in an own recipe blocks a single DELETE of the
+        // account (V-111): docs/05_security_ops/delete-account.sql deletes in order.
         builder.Entity<Ingredient>(ingredient =>
         {
             ingredient.HasKey(i => i.Id);

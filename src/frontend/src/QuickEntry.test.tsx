@@ -81,6 +81,7 @@ describe('the quick entry panel', () => {
 
     expect(await screen.findByText('Rögzítsd az első tételt az »Új tétel« űrlappal.')).toBeTruthy()
     expect(screen.queryByRole('form', { name: 'Mondatos bevitel' })).toBeNull()
+    expect(screen.queryByText(/^Új tételt kétféleképp vehetsz fel/)).toBeNull()
   })
 
   it('is not shown when its availability cannot be read: the manual form still works', async () => {
@@ -102,6 +103,9 @@ describe('the quick entry panel', () => {
     render(<App />)
 
     expect(await screen.findByRole('form', { name: 'Mondatos bevitel' })).toBeTruthy()
+    // UAT 2. kör K2: the two ways in are named above the two cards.
+    expect(screen.getByText('Új tételt kétféleképp vehetsz fel: mondatban a »Mondatos bevitel« kártyán, vagy egyenként az ' +
+      '»Új tétel« űrlapon.')).toBeTruthy()
     expect(panel().getByLabelText('Mit vettél?')).toBeTruthy()
     expect(panel().getByText('Írd le egy mondatban, például: »2 liter tej, 10 tojás és fél kiló paradicsom, a tej péntekig jó«. Mentés előtt átnézheted.'))
       .toBeTruthy()

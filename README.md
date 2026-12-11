@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/toldor/kamra/actions/workflows/ci.yml/badge.svg)](https://github.com/toldor/kamra/actions/workflows/ci.yml)
 
-**Élő példány:** https://kamra-demo.austriaeast.cloudapp.azure.com (bemutatási célú, 2027. jan. 22-ig; a regisztrációhoz meghívókód kell, a tesztfiók adatait a témavezető külön kapja; [ADR-0014](docs/02_architecture/adr/0014-elo-kitelepites-azure-caddy.md))
+**Élő példány:** https://kamra-demo.austriaeast.cloudapp.azure.com (bemutatási célú, 2027. jan. 22-ig; a regisztrációhoz meghívókód kell; a tesztfiók adatai a leadott elektronikus mellékletben, az `ELO_PELDANY.txt`-ben; [ADR-0014](docs/02_architecture/adr/0014-elo-kitelepites-azure-caddy.md))
 
 ## A projektről
 

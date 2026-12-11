@@ -213,7 +213,7 @@ describe('the menu (ui_polish_minispec 3.-4.)', () => {
     await profileButton()
 
     for (const name of ['Készlet', 'Mit főzzek?', 'Receptek', 'Bevásárlólista', 'Kérdezz']) {
-      const link = screen.getByRole('link', { name })
+      const link = within(screen.getByRole('navigation', { name: 'Oldalak' })).getByRole('link', { name })
       expect(link.querySelector('svg')?.getAttribute('aria-hidden'), name).toBe('true')
     }
     expect((await profileButton()).querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')

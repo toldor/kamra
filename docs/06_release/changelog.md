@@ -4,6 +4,15 @@ A kiadások a [Semantic Versioning](https://semver.org/) szerint számozódnak; 
 
 ## [Unreleased]
 
+### Javítva
+- „Mit főzzek?”: az oldal kimondja az ajánlás szabályát – minden elkészíthető és legfeljebb két hozzávalóval hiányos recept megjelenik, a hamarosan lejáró tételeket felhasználók előrébb kerülnek (UAT 2. kör, K1).
+- Készlet: a cím alatt a két felvételi mód (mondatos bevitel, „Új tétel” űrlap), ha a mondatos bevitel be van kapcsolva (K2).
+- Kérdezz: a bevezető megmondja, hogy vásárlást a Készlet oldal mondatos bevitele rögzít, linkkel (K3).
+- Fióktörlés az üzemeltetőnek: `docs/05_security_ops/delete-account.sql` sorrendben törli a fiókot, a háztartást és minden adatát; egyetlen `DELETE` elakadt, ha a háztartás saját hozzávalója a saját receptjében szerepelt ([V-111](../07_ai/verification_log.md)). Integrációs teszt ellenőrzi.
+
+### Biztonság
+- ASP.NET Core 10.0.16: a `Microsoft.AspNetCore.*`, `Microsoft.EntityFrameworkCore.Design`, `Microsoft.Extensions.ApiDescription.Server` csomagok és a `dotnet-ef` 10.0.12-ről (GHSA-47j5-f64q-w7xc, CVE-2026-136581, [V-112](../07_ai/verification_log.md)); a futtatókörnyezet az image-ben van, ezért a runbook `docker compose build --pull`-lal épít.
+
 ### Módosítva
 - A tesztfiók-betöltő (`tests/perf/demo-seed.mjs`) életszerű háztartást tölt be: 35 készlettétel, 3 minimumszint, 3 bevásárlólista-tétel; legalább 5 elkészíthető receptet ellenőriz. A `tomi@pelda.hu` mellett a bírálói `teszt_1@pelda.hu` fiókhoz is használható; az újratöltés a [deploy_runbook.md](../05_security_ops/deploy_runbook.md) „Élő példány” 9. lépésében.
 

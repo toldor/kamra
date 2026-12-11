@@ -71,7 +71,7 @@ test('an outage keeps the question and says so', async ({ page }) => {
   await expect(page.getByRole('alert')).toHaveText(
     'Most nem tudok válaszolni, mert a szövegfeldolgozó nem válaszol. A kérdésed megmaradt: próbáld újra pár perc múlva.')
   await expect(page.getByLabel('Kérdésed')).toHaveValue('KIESÉS: mi jár le?')
-  await page.getByRole('link', { name: 'Készlet' }).click()
+  await page.getByRole('navigation', { name: 'Oldalak' }).getByRole('link', { name: 'Készlet' }).click()
   await expect(page.getByText('Még üres a kamrád.')).toBeVisible()
 })
 

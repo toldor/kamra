@@ -52,7 +52,7 @@ Más nem kell: a .NET és a Node.js a build-konténerben fut.
 
 1. Mentés (fent).
 2. `git pull` (vagy `git checkout <új kiadás>`).
-3. `docker compose up --build -d` – a migrátor lefuttatja az új migrációkat, az API csak a sikeres migráció után indul.
+3. `docker compose build --pull`, majd `docker compose up -d` – a `--pull` a .NET- és a Node-alapimage legfrissebb javítását is letölti (a futtatókörnyezet biztonsági javításai az image-ben vannak, például a `v1.0.0`-ban a GHSA-47j5-f64q-w7xc, [V-112](../07_ai/verification_log.md)); a migrátor lefuttatja az új migrációkat, az API csak a sikeres migráció után indul.
 4. Ellenőrzés: `/health` és egy bejelentkezés.
 
 A migrációk csak hozzáadnak (táblát, oszlopot, seed-sort); adatot törlő vagy átalakító migráció külön jóváhagyással és mentéssel jár (AGENTS.md 11.).
@@ -141,13 +141,14 @@ A döntés és az alternatívák: [ADR-0014](../02_architecture/adr/0014-elo-kit
    ```
    Kilépési kód: 0 betöltve, 2 a fiók már létezik, 1 minden más hiba.
 
-   **Újratöltés:** mentés (`~/backup.sh`), utána a VM-en a fiók törlése a háztartásával és minden adatával együtt (a kapcsolatok `ON DELETE CASCADE`-esek):
+   **Újratöltés vagy fióktörlés** (tesztfiók, UAT-résztvevő, törlési kérés): mentés (`~/backup.sh`), utána a VM-en a fiók törlése a háztartásával és minden adatával együtt, egy tranzakcióban, a [delete-account.sql](delete-account.sql) szkripttel (egyetlen `DELETE FROM "AspNetUsers"` nem elég, ha a háztartás saját hozzávalója a saját receptjében szerepel, [V-111](../07_ai/verification_log.md)). A címlista egy vagy több sor lehet:
    ```bash
-   docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1' <<'SQL'
-   DELETE FROM "AspNetUsers" WHERE lower("Email") = 'teszt_1@pelda.hu' RETURNING "Email";
-   SQL
+   { echo "CREATE TEMP TABLE accounts_to_delete (email text) ON COMMIT DROP;"
+     echo "INSERT INTO accounts_to_delete VALUES ('teszt_1@pelda.hu');"
+     cat docs/05_security_ops/delete-account.sql; } |
+   docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -1 -v ON_ERROR_STOP=1'
    ```
-   majd a fenti betöltés ugyanazzal a jelszóval.
+   A kimenet végén a `RETURNING` sorában a törölt cím áll; hiba esetén semmi nem törlődik. Utána (újratöltésnél) a fenti betöltés ugyanazzal a jelszóval.
 
 ### Napi mentés
 
@@ -165,7 +166,7 @@ find "$HOME/backups" -name 'kamra-*.dump' -mtime +7 -delete
 
 ### Frissítés és visszaállás
 
-Mentés (`~/backup.sh`), `git fetch --tags && git checkout <új kiadás>`, `docker compose up -d --build`, ellenőrzés (8. lépés). Visszaállás: `git checkout <előző kiadás>` és `docker compose up -d --build`, a fenti „Visszaállás az előző verzióra” szerint. Az adatbázis-volume-ot csak név szerint szabad törölni (`docker volume rm kamra_pgdata`), a **`caddy_data`-t soha**: abban vannak a tanúsítványok, és a Let's Encrypt hetente legfeljebb 5 azonos tanúsítványt ad ki.
+Mentés (`~/backup.sh`), `git fetch --tags && git checkout <új kiadás>`, `docker compose build --pull && docker compose up -d` (a `--pull` a fenti „Frissítés” szerint), ellenőrzés (8. lépés). Visszaállás: `git checkout <előző kiadás>` és `docker compose up -d --build`, a fenti „Visszaállás az előző verzióra” szerint. Az adatbázis-volume-ot csak név szerint szabad törölni (`docker volume rm kamra_pgdata`), a **`caddy_data`-t soha**: abban vannak a tanúsítványok, és a Let's Encrypt hetente legfeljebb 5 azonos tanúsítványt ad ki.
 
 ### Hibakeresés
 

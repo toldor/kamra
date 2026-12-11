@@ -117,6 +117,9 @@ describe('recipe suggestions', () => {
     render(<App />)
 
     const lecso = await screen.findByRole('article', { name: 'Lecsó' })
+    // UAT 2. kör K1: the rule is on the page, so soon-expiring items read as the order, not a condition.
+    expect(screen.getByText('Minden receptet megmutatok, amelyhez megvan minden hozzávaló, vagy legfeljebb kettő hiányzik. ' +
+      'Amelyik hamarosan lejáró tételt használ fel, az előrébb kerül.')).toBeTruthy()
     expect(lecso.textContent).toContain('4 adag')
     expect(lecso.textContent).toContain('2 hamarosan lejáró hozzávalót használ fel: paradicsom, paprika')
     expect(screen.getByRole('article', { name: 'Paprikás krumpli' }).textContent).toContain('Minden hozzávaló megvan.')
