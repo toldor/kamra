@@ -29,6 +29,6 @@ A leadandó csomag v1.2 4.5. pontja szerinti kötelező önértékelés, a 6.3. 
 
 ## A leadásig nyitott pontok
 
-- A 2. kör megértési észrevételeinek (K1–K3) javítása és újratesztelése ([uat.md](../04_quality/uat.md), „Eredmények – 2. kör”).
+- A 2. kör megértési észrevételei (K1–K3) a `v1.0.0`-ban javítva; az újratesztelés fejlesztői ellenőrzés volt, független résztvevő nélkül ([uat.md](../04_quality/uat.md), „Eredmények – 2. kör”).
 - A demóforgatókönyv időmért, kézi végigjátszása ([demo_script.md](demo_script.md)).
 - A végleges verzió megjelölése (taggel) a javítások és a dokumentáció lezárása után.
