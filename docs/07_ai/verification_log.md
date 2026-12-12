@@ -942,3 +942,11 @@ Ha az AI biztonsági, teljesítménybeli, helyességi vagy licencelési állít�
 - **Ellenőrzési módszer:** a parancs helyben a javított ágon és egy `develop` worktree-ben (a `NU1902` miatt `-p:NuGetAudit=false`-szal fordítva); a cobertura riport csomagonként.
 - **Eredmény:** **FAIL (helyi környezet, nem a változtatás)** – mindkét ágon 625/625 teszt zöld, de a futás `error: 1`-gyel zárul: helyben az `Api` és az `Infrastructure` is a riportba kerül (5%, 1%), a kapu tárgya, a Domain (96,8%) és az Application (97,5%) a küszöb fölött. A CI-ben ugyanez a parancs zöld.
 - **Következtetés:** helyben a csomagonkénti értéket kell nézni; a mérvadó a CI-futás.
+
+### V-114 – „A chat receptötletéből az űrlap a jóváhagyott mennyiségeket menti” (MT-08)
+- **Dátum:** 2026-12-12
+- **Állítás:** (a receptötlet terve, Review U1, Q8: A szerint) a chat ötletének a hozzávalóhoz nem illő egységét az űrlap nem váltja át: jelzi, és a felhasználó választ; a mentett recept mennyiségei a felhasználó által látottak.
+- **Kockázat:** Közepes (hibás receptmennyiség a főzés levonásában; LLM-kimenet ellenőrzés nélküli felhasználása, AGENTS.md 5.).
+- **Ellenőrzési módszer:** a fejlesztő kézi tesztje (MT-08, B10); az élő adatbázisban a mentett recept sorai (`Quantity`, `EnteredUnit`); kódolvasás (`RecipeForm.tsx`: `unitsFor`, `submit`); a javítás után Vitest-teszt és mutáció (a mentés tiltása kivéve), e2e, a fejlesztő újrapróbája az élőn.
+- **Eredmény:** **FAIL (javítva, `dfefaba`)** – a tejföl 0,2 g-ként, a finomliszt 0,02 g-ként mentődött (a felület 0-nak mutatta), mert a nem illő egységű sor választója az első illő egységet (g) mutatta, a mentés pedig törölte a mezőhibát, és ezt az egységet küldte az eredeti számmal. A meglévő teszt csak a jelzést ellenőrizte, a mentést nem. Javítás: a sor egysége „Válassz…”, és amíg nem illő egység van, a mentés megáll a sor hibájával; a kézzel írt receptnél változatlanul az első illő egység az alapérték. Az új teszt a mutánson elbukik; az újrapróba élőben rendben.
+- **Következtetés:** egy jelzett hiba csak akkor véd, ha a mentés is figyelembe veszi; a csendes alapérték egy LLM-kimenetnél adatot hamisít. A hasonló helyeken (a mondatos bevitel kártyái) a mezőhiba a jóváhagyást már eddig is megállította (`QuickEntry.tsx`, „Add meg a mértékegységet.”).
