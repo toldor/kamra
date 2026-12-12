@@ -2,12 +2,16 @@
 
 A kiadások a [Semantic Versioning](https://semver.org/) szerint számozódnak; a `1.0.0` előtti változatok fejlesztési mérföldkövek. Minden kiadás git taggel jelölt.
 
-## [Unreleased]
+## [1.0.0] – 2026-12-12 – Végleges, leadott változat
+
+A leadott, azonosítható változat: az UAT 2. kör megértési észrevételeinek (K1–K3) javítása, a fióktörlő szkript és az ASP.NET Core biztonsági frissítése; új funkció nincs (feature freeze). Részletek: [uat.md](../04_quality/uat.md) „Eredmények – 2. kör”, [P-40](../07_ai/prompt_log.md), [V-110 – V-115](../07_ai/verification_log.md).
 
 ### Javítva
 - „Mit főzzek?”: az oldal kimondja az ajánlás szabályát – minden elkészíthető és legfeljebb két hozzávalóval hiányos recept megjelenik, a hamarosan lejáró tételeket felhasználók előrébb kerülnek (UAT 2. kör, K1).
 - Készlet: a cím alatt a két felvételi mód (mondatos bevitel, „Új tétel” űrlap), ha a mondatos bevitel be van kapcsolva (K2).
 - Kérdezz: a bevezető megmondja, hogy vásárlást a Készlet oldal mondatos bevitele rögzít, linkkel (K3).
+- „Új recept” a chat receptötletéből: a nem illő egységű sor (például a tejföl literben) egysége „Válassz…”, és a recept csak az egység kiválasztása után menthető; korábban az űrlap csendben grammal mentette az eredeti számot (MT-08, [V-114](../07_ai/verification_log.md)).
+- A bevásárlólista nyomtatási képén csak a lista szerepel, a javaslatok és a minimumszintek nem (MT-08).
 - Fióktörlés az üzemeltetőnek: `docs/05_security_ops/delete-account.sql` sorrendben törli a fiókot, a háztartást és minden adatát; egyetlen `DELETE` elakadt, ha a háztartás saját hozzávalója a saját receptjében szerepelt ([V-111](../07_ai/verification_log.md)). Integrációs teszt ellenőrzi.
 
 ### Biztonság

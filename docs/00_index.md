@@ -62,8 +62,8 @@ Minden fájl a kóddal együtt frissül (lásd `AGENTS.md` 9. pont).
 | Fájl | Tartalom | Állapot |
 |---|---|---|
 | [test_strategy.md](04_quality/test_strategy.md) | Teszt piramis, mock stratégia, CI quality gate-ek | Kész |
-| [test_report.md](04_quality/test_report.md) | Utolsó futás eredménye, lefedettség, ismert hiányok | Kész (1262 teszt, P1–P20, LLM- és chat-mérés, zöld CI) |
-| [manual_tests.md](04_quality/manual_tests.md) | Kézi tesztjegyzőkönyv (kiírás 5. pont) | Kész (MT-01–MT-07; az élő példány telepítése, visszaállítása és frissítése: MT-05 – MT-07) |
+| [test_report.md](04_quality/test_report.md) | Utolsó futás eredménye, lefedettség, ismert hiányok | Kész (1265 teszt, P1–P20, LLM- és chat-mérés, zöld CI) |
+| [manual_tests.md](04_quality/manual_tests.md) | Kézi tesztjegyzőkönyv (kiírás 5. pont) | Kész (MT-01–MT-08; az élő példány telepítése, visszaállítása és frissítése: MT-05 – MT-07) |
 | [traceability.md](04_quality/traceability.md) | Megfeleltetés: követelmény → flow → végpont és képernyő → teszt | Kész |
 | [uat.md](04_quality/uat.md) | Felhasználói kipróbálás terve, két kör | Kész az 1. körre (nov. 1., 4 résztvevő); a 2. kör az élő példányon (nov. 30., 3 résztvevő) |
 | [performance.md](04_quality/performance.md) | Teljesítmény-alapmérés, a mért szűk keresztmetszet | Kész (az ajánlás p95 18–22 ms) |
@@ -89,7 +89,7 @@ Minden fájl a kóddal együtt frissül (lásd `AGENTS.md` 9. pont).
 |---|---|---|
 | [demo_script.md](06_release/demo_script.md) | 5-7 perces stabil demo forgatókönyv | Kész |
 | [self_assessment.md](06_release/self_assessment.md) | Kötelező önértékelés kategóriánként (4.5 pont a PDF-ben) | Kész |
-| [changelog.md](06_release/changelog.md) | Release notes, scope változások | Kész (0.1.0 – 0.9.0) |
+| [changelog.md](06_release/changelog.md) | Release notes, scope változások | Kész (0.1.0 – 1.0.0) |
 
 ---
 

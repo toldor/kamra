@@ -368,6 +368,51 @@ describe('a recipe idea of the chat on the Új recept form', () => {
     expect(row(3).queryByText(/^A chat ötletében/)).toBeNull()
   })
 
+  // MT-08 (2026-12-11): "tejföl 0,2 l" from the chat was saved as 0,2 g – the select showed g and the save sent it.
+  // The row stays unchosen, and nothing is saved until the user picks the unit.
+  it('saves a unit that does not fit only after the user chose one', async () => {
+    const calls = backend({ [createUrl]: [{ status: 201, body: aiRecipe }], [recipesUrl]: [recipes(lecso, own, aiRecipe)] })
+    storeRecipeIdea({ ...idea, ingredients: [idea.ingredients[0], { name: 'kakaópor', amount: 0.2, unit: 'l' }] })
+    render(<App />)
+    await screen.findByLabelText('Név')
+
+    const unit = row(2).getByLabelText('Mértékegység') as HTMLSelectElement
+    expect(unit.value).toBe('')
+    fireEvent.click(screen.getByRole('button', { name: 'Mentés' }))
+    expect(await row(2).findByText(/^A chat ötletében 0,2 l szerepelt/)).toBeTruthy()
+    expect(calls.some((c) => c.key === createUrl)).toBe(false)
+
+    fireEvent.change(unit, { target: { value: 'g' } })
+    fireEvent.change(row(2).getByLabelText('Mennyiség'), { target: { value: '20' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Mentés' }))
+
+    expect(await screen.findByText('Elmentettem a receptet: Kakaó fahéjjal.')).toBeTruthy()
+    expect(calls.find((c) => c.key === createUrl)?.body).toMatchObject({
+      ingredients: [{ ingredientId: 'i-tej', amount: 0.5, unit: 'l' }, { ingredientId: 'i-kakao', amount: 20, unit: 'g' }],
+    })
+  })
+
+  // Review P1 (2026-12-12): a row added by hand to a draft from the chat is not the idea's – no "A chat ötletében"
+  // message, and its unit falls back to the ingredient's first one as on a hand-written form.
+  it('treats a row added by hand to the idea as hand-written', async () => {
+    const calls = backend({ [createUrl]: [{ status: 201, body: aiRecipe }], [recipesUrl]: [recipes(lecso, own, aiRecipe)] })
+    storeRecipeIdea({ ...idea, ingredients: [idea.ingredients[1]] })
+    render(<App />)
+    await screen.findByLabelText('Név')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Újabb hozzávaló' }))
+    fireEvent.change(row(2).getByLabelText('Hozzávaló'), { target: { value: 'tej' } })
+    fireEvent.change(row(2).getByLabelText('Mennyiség'), { target: { value: '2' } })
+    expect((row(2).getByLabelText('Mértékegység') as HTMLSelectElement).value).toBe('ml')
+    fireEvent.click(screen.getByRole('button', { name: 'Mentés' }))
+
+    expect(await screen.findByText('Elmentettem a receptet: Kakaó fahéjjal.')).toBeTruthy()
+    expect(screen.queryByText(/^A chat ötletében/)).toBeNull()
+    expect(calls.find((c) => c.key === createUrl)?.body).toMatchObject({
+      ingredients: [{ ingredientId: 'i-kakao', amount: 2, unit: 'dkg' }, { ingredientId: 'i-tej', amount: 2, unit: 'ml' }],
+    })
+  })
+
   it('does not mark the units of a hand-written draft', async () => {
     backend()
     sessionStorage.setItem(draftKey, JSON.stringify({ name: 'Kakaó', servings: '2', instructions: '',

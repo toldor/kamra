@@ -23,14 +23,15 @@ Cél: 30+ automatizált teszt (≥18 unit, ≥6 integrációs, ≥6 e2e/contract
 | Kategória | Cél | Jelenlegi | Átmegy |
 |---|---|---|---|
 | Unit | ≥ 18 | 625 | 625 |
-| Integrációs | ≥ 6 | 324 (+2 `LiveAI`, a CI-ban kiszűrve) | 324 |
-| Frontend (Vitest) | – | 272 | 272 |
+| Integrációs | ≥ 6 | 325 (+2 `LiveAI`, a CI-ban kiszűrve) | 325 |
+| Frontend (Vitest) | – | 274 | 274 |
 | E2E | ≥ 6 | 41 (×2 nézet, a nézethez kötöttek egyben) | 41 |
 | Negatív esetek | ≥ 5 | ≥ 374 (a `v0.3.1` óta nem számoltuk újra; minden új modul negatív esetekkel bővült) | – |
-| **Összesen** | **≥ 30** | **1262** | **1262** |
+| **Összesen** | **≥ 30** | **1265** | **1265** |
 
 ## Legutolsó futás eredménye
 
+- **2026-12-12 (`release/v1.0.0` @ `576a76b`, az MT-08 javításai):** PASS – Vitest 273/273 (új: a receptötlet nem illő egysége), Playwright 73/73 + 9 kihagyás (a nyomtatási teszt a minimumszintekkel bővült); mutáció 2/2 (a mentés tiltása, a nyomtatási szabály). Kézi teszt: [manual_tests.md](manual_tests.md) MT-08. CI: [run 48899076108](https://github.com/toldor/kamra/actions/runs/48899076108).
 - **2026-12-11 (`v1.0.0` előtt, `feature/uat2-fixes`):** PASS – .NET 625 unit + 324 integrációs (a `LiveAI` kihagyva; új: a fióktörlő szkript tesztje, [V-111](../07_ai/verification_log.md)); Vitest 272/272 (a K1–K3 állításai meglévő tesztekben); Playwright 73/73 + 9 nézethez kötött kihagyás az izolált stacken, ASP.NET Core 10.0.16-on. Mutáció: K1–K3 3/3 ([V-110](../07_ai/verification_log.md)), fióktörlő szkript 2/2. A függőségi kapu a GHSA-47j5-f64q-w7xc miatt előbb piros volt, a 10.0.16 után zöld ([V-112](../07_ai/verification_log.md)). Helyben a lefedettségi parancs `error: 1`-gyel zárul, mert az `Api` és az `Infrastructure` is a riportba kerül; a Domain 96,8%, az Application 97,5% ([V-113](../07_ai/verification_log.md)); a CI-ben zöld. CI: [run 48845093845](https://github.com/toldor/kamra/actions/runs/48845093845) (`740ebdf`).
 - **2026-11-22 (élő kitelepítés, T1, `feature/live-deploy` @ `434cb4d`):** PASS – .NET 625 unit + 323 integrációs (a `LiveAI` kihagyva), a lefedettségi kapu fölött; Vitest 272/272; Playwright 73/73 + 9 nézethez kötött kihagyás (az izolált stacken, a kódok kikapcsolt állapotában változatlan). Mutációs ellenőrzés: továbbított fejlécek 7/7 (a mutáció egy hibát talált: üres megbízható-listánál minden proxyt megbízna, [V-105](../07_ai/verification_log.md)), meghívókód 7/7, unit 4/4, antiforgery-süti 3/3 ([V-106](../07_ai/verification_log.md)), ellenséges tesztek 3/3. Reviewk: `/code-review`, `/security-review`, Antigravity szakasz-review és ellenséges teszt ([V-107](../07_ai/verification_log.md)). CI: [run 44963175210](https://github.com/toldor/kamra/actions/runs/44963175210) (`434cb4d`), mind a négy job zöld. Élő próba: [manual_tests.md](manual_tests.md) MT-05, MT-06.
 - **2026-11-19, teljesítménymérés (nem CI-teszt):** az ajánlás-végpont 10 párhuzamos felhasználónál p95 18–22 ms, 0 hiba, három futásban; 50 felhasználónál p95 110 ms ([performance.md](performance.md), [V-103](../07_ai/verification_log.md)).

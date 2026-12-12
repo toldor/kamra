@@ -158,3 +158,22 @@ A kurzus-kiírás 5. pontja szerinti kézi tesztek: ki, mikor, melyik verzión, 
 
 - **E4 – megfigyelés:** két nappal a telepítés után az SSH időtúllépéssel elakadt, mert a fejlesztő otthoni IP-címe megváltozott, és az NSG a 22-es portot csak a régi címről engedte (review A-04). Javítás a Portalon: az SSH-szabály forrása a jelenlegi saját IP-cím; a runbook „Hibakeresés” része ezt már leírta. A weboldal közben végig elérhető volt.
 - **Eredmény:** **PASS.** A frissítés a runbook szerint, adatvesztés nélkül sikerült; a leállás az API újraindulásának néhány másodperce volt.
+
+## MT-08 – Kiadás előtti teljes kézi teszt (`v1.0.0`)
+
+- **Cél:** a `v1.0.0` tag előtt minden fő use case (US-1 – US-6) és minden funkció egyszer, a célkörnyezetben; benne a demóforgatókönyv időmért végigjátszása ([demo_script.md](../06_release/demo_script.md)) és a README szerinti helyi indítás.
+- **Környezet:** az élő példány, a `release/v1.0.0` ág (`7a89027`, a javítások után `576a76b`), ASP.NET Core 10.0.16; laptop (asztali böngésző) és a fejlesztő telefonja mobilneten. Helyi indítás: a fejlesztő gépe, Docker Desktop.
+- **Adatok:** két eldobható fiók: `mt08a@example.com` (üres, a teszt elején regisztrálva) és `mt08b@example.com` (a `demo-seed.mjs` adataival: 35 tétel, köztük lejárt és hamarosan lejáró, 3 minimumszint, 3 listatétel). A teszt után mindkettő törölve a [delete-account.sql](../05_security_ops/delete-account.sql) szkripttel; ez a V-111 esetét (saját hozzávaló saját receptben) élőben is kezelte.
+- **Végrehajtó:** a fejlesztő (A–C); a helyi indítás: az MI. A részletes lista: a fejlesztő munkaanyaga (`mt08_tesztlista.md`, a repón kívül).
+
+| Rész | Tartalom | Idő | Eredmény |
+|---|---|---|---|
+| A | A demóforgatókönyv 11 lépése üres fiókból (előtte rossz meghívókóddal próbált regisztráció): kézi és mondatos bevitel, becsült lejárat, ajánlás hiánnyal, hiány a listára, főzés, chat, javaslat elfogadása, kipipálás, két hibahelyzet, kijelentkezés | 5 perc | PASS |
+| B | A demóban nem szereplő funkciók a feltöltött fiókon: keresés és szűrők (lejárt, hamarosan lejáró), módosítás, törlés; főzés 2 adagra (skálázás, a minimumszint alá csökkenés); minimumszint, javaslat elfogadása és elutasítása; kézi listatétel, keresés, törlés, nyomtatás; saját recept új, saját hozzávalóval; archiválás; receptötlet mentése; követő kérdés, új beszélgetés; „Nincs ilyen oldal” | 12 perc | **2 hiba** (E5, E6), javítva, újrapróbálva: PASS |
+| C | Telefon, mobilnet: rossz jelszó (H4), alsó menüsáv mind az öt oldalon, sötét téma, kijelentkezés | 2 perc | PASS |
+| Helyi | Friss klón (`release/v1.0.0`), `cp .env.example .env`, `docker compose build --no-cache --pull`, `up -d`, majd `demo-seed.mjs` | 73 mp az első `Healthy`-ig | PASS – a seed 0-s kódkal, 8 elkészíthető recept; az alapimage-ek már a gépen voltak, tiszta gépen a letöltésük hozzáadódik |
+
+- **E5 – zavaró (javítva, `dfefaba`):** a receptötletből mentett receptben a tejföl és a finomliszt 0-val jelent meg (az adatbázisban 0,2 g, illetve 0,02 g). A chat ötletében a mennyiség nem illő egységben állt; az „Új recept” űrlap ezt jelezte, de a választóban az első illő egységet (g) mutatta, és mentéskor csendben ezzel küldte el az eredeti számot. Javítás: a nem illő sor egysége „Válassz…”, és amíg nincs kiválasztva, a mentés nem indul el ([V-114](../07_ai/verification_log.md)).
+- **E6 – kozmetikai (javítva, `576a76b`):** a bevásárlólista nyomtatási képén a minimumszintek és a javaslatok is megjelentek; most csak a lista.
+- **Újrapróba (a javítások kitelepítése után, `576a76b`):** a fejlesztő a receptötlet mentését és a nyomtatási előnézetet megismételte: rendben.
+- **Eredmény:** **PASS** a két javítás után.
