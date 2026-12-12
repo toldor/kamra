@@ -23,11 +23,11 @@ Cél: 30+ automatizált teszt (≥18 unit, ≥6 integrációs, ≥6 e2e/contract
 | Kategória | Cél | Jelenlegi | Átmegy |
 |---|---|---|---|
 | Unit | ≥ 18 | 625 | 625 |
-| Integrációs | ≥ 6 | 324 (+2 `LiveAI`, a CI-ban kiszűrve) | 324 |
-| Frontend (Vitest) | – | 273 | 273 |
+| Integrációs | ≥ 6 | 325 (+2 `LiveAI`, a CI-ban kiszűrve) | 325 |
+| Frontend (Vitest) | – | 274 | 274 |
 | E2E | ≥ 6 | 41 (×2 nézet, a nézethez kötöttek egyben) | 41 |
 | Negatív esetek | ≥ 5 | ≥ 374 (a `v0.3.1` óta nem számoltuk újra; minden új modul negatív esetekkel bővült) | – |
-| **Összesen** | **≥ 30** | **1263** | **1263** |
+| **Összesen** | **≥ 30** | **1265** | **1265** |
 
 ## Legutolsó futás eredménye
 
