@@ -16,7 +16,7 @@ const measuredIn: Record<Dimension, string> = { mass: 'tömegben', volume: 'tér
 function unitMismatches(rows: Row[], ingredients: Ingredient[]): Record<string, string[]> {
   return Object.fromEntries(rows.flatMap((row, i) => {
     const ingredient = findIngredient(ingredients, row.ingredient)
-    return ingredient && !unitsOf[ingredient.dimension].includes(row.unit)
+    return row.fromIdea && ingredient && !unitsOf[ingredient.dimension].includes(row.unit)
       ? [[rowField(i, 'unit'), [`A chat ötletében ${formatAmount(Number(row.amount), row.unit)} szerepelt, de a(z) ${ingredient.name} ` +
           `${measuredIn[ingredient.dimension]} mérhető. Válaszd ki a mértékegységet, és írd át a mennyiséget.`]]]
       : []
@@ -71,13 +71,13 @@ export function RecipeForm({ onSaved, onSignedOut }: { onSaved: (notice: string)
   const changeRow = (index: number, patch: Partial<Row>) =>
     change({ ...draft, rows: draft.rows.map((r, i) => (i === index ? { ...r, ...patch } : r)) })
 
-  // MT-08: a unit of the chat's idea that does not fit stays unchosen ("Válassz…"); a hand-written row falls back
-  // to the first unit of the ingredient, as before.
+  // MT-08: a unit of the chat's idea that does not fit stays unchosen ("Válassz…"); a row added by hand falls back
+  // to the first unit of the ingredient, as before (review P1: also in a draft from the chat).
   function unitsFor(row: Row): { units: Unit[]; unit: Unit | '' } {
     const ingredient = findIngredient(ingredients, row.ingredient)
     const units = ingredient ? unitsOf[ingredient.dimension] : allUnits
     if (units.includes(row.unit)) return { units, unit: row.unit }
-    return { units, unit: draft.aiSuggested ? '' : units[0] }
+    return { units, unit: row.fromIdea ? '' : units[0] }
   }
 
   async function submit(event: FormEvent) {
@@ -90,7 +90,7 @@ export function RecipeForm({ onSaved, onSignedOut }: { onSaved: (notice: string)
       return
     }
     // MT-08: the idea's amount is never saved in a unit the user did not choose (Review U1: no conversion).
-    const mismatched = draft.aiSuggested ? unitMismatches(draft.rows, ingredients) : {}
+    const mismatched = unitMismatches(draft.rows, ingredients)
     if (Object.keys(mismatched).length > 0) {
       fields.setErrors(mismatched)
       return
@@ -106,6 +106,7 @@ export function RecipeForm({ onSaved, onSignedOut }: { onSaved: (notice: string)
         ingredients: draft.rows.map((r, i) => ({
           ingredientId: chosen[i]!.id,
           amount: r.amount.trim() === '' ? null : Number(r.amount),
+          // Not '' here: unitMismatches above stops the save while a row of the idea has no fitting unit.
           unit: unitsFor(r).unit as Unit,
         })),
         // receptotlet_minispec 6.: only a draft from the chat's idea is marked; a hand-written one sends nothing.

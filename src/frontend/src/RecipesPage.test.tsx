@@ -392,6 +392,27 @@ describe('a recipe idea of the chat on the Új recept form', () => {
     })
   })
 
+  // Review P1 (2026-12-12): a row added by hand to a draft from the chat is not the idea's – no "A chat ötletében"
+  // message, and its unit falls back to the ingredient's first one as on a hand-written form.
+  it('treats a row added by hand to the idea as hand-written', async () => {
+    const calls = backend({ [createUrl]: [{ status: 201, body: aiRecipe }], [recipesUrl]: [recipes(lecso, own, aiRecipe)] })
+    storeRecipeIdea({ ...idea, ingredients: [idea.ingredients[1]] })
+    render(<App />)
+    await screen.findByLabelText('Név')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Újabb hozzávaló' }))
+    fireEvent.change(row(2).getByLabelText('Hozzávaló'), { target: { value: 'tej' } })
+    fireEvent.change(row(2).getByLabelText('Mennyiség'), { target: { value: '2' } })
+    expect((row(2).getByLabelText('Mértékegység') as HTMLSelectElement).value).toBe('ml')
+    fireEvent.click(screen.getByRole('button', { name: 'Mentés' }))
+
+    expect(await screen.findByText('Elmentettem a receptet: Kakaó fahéjjal.')).toBeTruthy()
+    expect(screen.queryByText(/^A chat ötletében/)).toBeNull()
+    expect(calls.find((c) => c.key === createUrl)?.body).toMatchObject({
+      ingredients: [{ ingredientId: 'i-kakao', amount: 2, unit: 'dkg' }, { ingredientId: 'i-tej', amount: 2, unit: 'ml' }],
+    })
+  })
+
   it('does not mark the units of a hand-written draft', async () => {
     backend()
     sessionStorage.setItem(draftKey, JSON.stringify({ name: 'Kakaó', servings: '2', instructions: '',
