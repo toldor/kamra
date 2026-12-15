@@ -60,20 +60,20 @@ A `v0.6.0` (chat, az UAT 1. kör javításai) nov. 12-én, a `v0.7.0` (receptöt
 
 ## Használat röviden
 
-A képek a `v0.8.0` felületéről, kitalált adatokkal készültek; az AI-képeken a tesztkörnyezet LLM-csonkjának válasza látszik. A teljes bemutató menete: [demóforgatókönyv](docs/06_release/demo_script.md).
+A képek a `v1.0.0` felületéről, a bemutatófiók mintaadataival (`tests/perf/demo-seed.mjs`) készültek; az AI-képeken a tesztkörnyezet LLM-csonkjának válasza látszik. A teljes bemutató menete: [demóforgatókönyv](docs/06_release/demo_script.md).
 
 1. **Készlet:** rögzítsd, mit vettél – tételenként az „Új tétel” kártyán, vagy egy mondatban a „Mondatos bevitel” mezőben. Lejárat nélkül a rendszer a kategóriából becsül; a hamarosan lejáró tételt jelöli.
-   ![A Készlet oldal asztali nézetben](docs/assets/v080-keszlet-1280.png)
+   ![A Készlet oldal asztali nézetben](docs/assets/v100-keszlet-1280.png)
 2. **Mondatos bevitel:** a mondatból szerkeszthető kártyák lesznek; a készletbe csak a „Jóváhagyom” után kerül bármi.
-   <img src="docs/assets/v080-mondatos-bevitel-360.png" alt="Javaslatkártyák egy mondatból" width="240">
+   <img src="docs/assets/v100-mondatos-bevitel-360.png" alt="Javaslatkártyák egy mondatból" width="240">
 3. **Mit főzzek?:** elöl a hamarosan lejáró alapanyagot felhasználó receptek; a majdnem elkészíthetőnél a hiány „van / kell” bontásban, egy kattintással a listára tehető.
-   <img src="docs/assets/v080-mit-fozzek-360.png" alt="A Mit főzzek? oldal" width="240">
+   ![A Mit főzzek? oldal asztali nézetben](docs/assets/v100-mit-fozzek-1280.png)
 4. **Főzés:** add meg, mennyit használtál fel; a rendszer a legkorábban lejáró tételtől von le, és megmutatja, mi fogyott el.
-   <img src="docs/assets/v080-fozes-360.png" alt="A főzés megerősítése" width="240">
-5. **Bevásárlólista:** az elfogyott vagy a minimumszint alá csökkent hozzávalóból javaslat lesz, az okával; te döntöd el, felkerül-e.
-   <img src="docs/assets/v080-bevasarlolista-360.png" alt="Bevásárlójavaslat" width="240">
+   <img src="docs/assets/v100-fozes-360.png" alt="A főzés megerősítése" width="240">
+5. **Bevásárlólista:** az elfogyott vagy a minimumszint alá csökkent hozzávalóból javaslat lesz, az okával; te döntöd el, felkerül-e. A kipipált tételeket egy gombbal a készletbe veheted, vagy törölheted a listáról.
+   ![A bevásárlólista asztali nézetben, két kipipált tétellel](docs/assets/v100-bevasarlolista-1280.png)
 6. **Kérdezz:** kérdezz a készletedről élő nyelven, vagy kérj receptötletet; a chat csak olvas, a receptet te mented el.
-   <img src="docs/assets/v080-kerdezz-360.png" alt="A Kérdezz oldal" width="240"> <img src="docs/assets/v080-receptotlet-360.png" alt="Receptötlet" width="240">
+   <img src="docs/assets/v100-kerdezz-360.png" alt="A Kérdezz oldal" width="240"> <img src="docs/assets/v100-receptotlet-360.png" alt="Receptötlet" width="240">
 
 ## MVP-lépcsők
 
