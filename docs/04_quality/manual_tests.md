@@ -177,3 +177,12 @@ A kurzus-kiírás 5. pontja szerinti kézi tesztek: ki, mikor, melyik verzión, 
 - **E6 – kozmetikai (javítva, `576a76b`):** a bevásárlólista nyomtatási képén a minimumszintek és a javaslatok is megjelentek; most csak a lista.
 - **Újrapróba (a javítások kitelepítése után, `576a76b`):** a fejlesztő a receptötlet mentését és a nyomtatási előnézetet megismételte: rendben.
 - **Eredmény:** **PASS** a két javítás után.
+
+## MT-09 – A kipipált tételek az élő példányon (Stretch 2)
+
+- **Cél:** a freeze utáni kivétel (Stretch 2) kézi ellenőrzése a célkörnyezetben, a kitelepítés után.
+- **Környezet:** az élő példány, `release/v1.0.0` @ `b1caefa` (frissítés előtt mentés; a build 253 mp; `/health`, HSTS, 308-as átirányítás, zárt 8080/5432, az új végpont bejelentkezés nélkül 401).
+- **Adatok:** a `tomi@pelda.hu` bemutatófiók.
+- **Végrehajtó:** a fejlesztő; a kitelepítés és a technikai ellenőrzés: az MI.
+- **Lépések:** a két gomb helye és tiltása; kipipált tétel mennyiséggel és mennyiség nélkül → „Pipáltak készletre vétele” → Készlet oldal a javaslatokkal és az üzenettel → a hiányzó mennyiség hibája, pótlása, jóváhagyás → a tételek a készletben, becsült lejárattal; a pipa nélküli tétel a listán marad; „Pipáltak törlése” Mégse, majd OK.
+- **Eredmény:** **PASS**.
