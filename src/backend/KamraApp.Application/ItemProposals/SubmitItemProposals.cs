@@ -38,7 +38,6 @@ public sealed class SubmitItemProposals(IIngredientParser parser, IItemProposalR
         }
 
         var byName = visible.GroupBy(i => i.Name, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
-        var stock = (await pantry.ListAsync(householdId, PantryFilter.None, cancellationToken)).ToLookup(e => e.Item.IngredientId);
         var now = time.GetUtcNow();
         var today = Today.Of(now);
 
@@ -47,7 +46,7 @@ public sealed class SubmitItemProposals(IIngredientParser parser, IItemProposalR
         proposals.AddRange(created.Select(c => c.Proposal));
         await proposals.SaveChangesAsync(cancellationToken);
 
-        return new SubmitItemProposalsResponse([.. created.Select(c => Response(c.Proposal, c.Ingredient, c.UnitMismatch, stock))]);
+        return await SubmitItemProposalsResponse.WithStockAsync(created, pantry, householdId, cancellationToken);
     }
 
     public ItemProposalAvailability Availability() => new(parser.Enabled);
@@ -68,23 +67,5 @@ public sealed class SubmitItemProposals(IIngredientParser parser, IItemProposalR
         var proposal = ItemProposal.Create(householdId, parsed.Text, ingredient?.Id, amount, mismatch ? null : unit,
             resolved ?? estimate, estimate is not null, unrecognised, now);
         return (proposal, ingredient, mismatch);
-    }
-
-    internal static ItemProposalResponse Response(ItemProposal proposal, Ingredient? ingredient, bool unitMismatch,
-        ILookup<Guid, PantryEntry> stock) =>
-        new(proposal.Id, proposal.Text, ingredient?.Id, ingredient?.Name, ingredient?.Dimension, proposal.Amount, proposal.Unit, unitMismatch,
-            proposal.ExpiryDate, proposal.ExpiryEstimated, proposal.ExpiryText, ingredient is null ? null : InStock(stock[ingredient.Id]));
-
-    // The total, in the unit of the earliest expiring item, with that item's expiry (ux_flows 1. flow, 3. lépés).
-    private static InStockResponse? InStock(IEnumerable<PantryEntry> entries)
-    {
-        var items = entries.Select(e => e.Item).ToList();
-        if (items.Count == 0)
-        {
-            return null;
-        }
-
-        var earliest = items.MinBy(i => i.ExpiryDate)!;
-        return new InStockResponse(AmountResponse.Of(items.Sum(i => i.Quantity), earliest.EnteredUnit)!, earliest.ExpiryDate, items.Count);
     }
 }

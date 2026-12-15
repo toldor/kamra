@@ -452,6 +452,7 @@ public class ShoppingListApiTests(KamraApiFactory factory)
     public async Task Stretch2_checked_rows_become_proposals_that_are_approved_into_the_pantry()
     {
         var client = await ApiClient.SignedInAsync(factory);
+        await AddAsync(client, "tej", 500, "ml", 3);
         await CheckAsync(client, await ReadAsync(await AddToListAsync(client, "tej", 1, "l")));
         (await AddToListAsync(client, "tejföl", 50, "g")).EnsureSuccessStatusCode();
 
@@ -462,12 +463,15 @@ public class ShoppingListApiTests(KamraApiFactory factory)
         (proposal.GetProperty("ingredientName").GetString(), proposal.GetProperty("amount").GetDecimal(), proposal.GetProperty("unit").GetString(),
                 proposal.GetProperty("expiryEstimated").GetBoolean(), proposal.GetProperty("expiryDate").GetString())
             .Should().Be(("tej", 1m, "l", true, Today.AddDays(7).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)));
+        // S3: what is already at home, as for a sentence's proposal.
+        var stock = proposal.GetProperty("inStock");
+        (Amount(stock.GetProperty("amount")), stock.GetProperty("itemCount").GetInt32()).Should().Be(((500m, "ml"), 1));
         (await ListAsync(client)).Should().Equal(("tejföl", 50m, "g", false));
 
         (await client.PostAsync($"/api/v1/item-proposals/{proposal.GetProperty("id").GetGuid()}/approve",
             new { ingredientId = await IngredientIdAsync(client, "tej"), amount = 1, unit = "l", expiryDate = Today.AddDays(7) }))
             .StatusCode.Should().Be(HttpStatusCode.Created);
-        (await PantryAsync(client)).Should().Equal(("tej", 1000m));
+        (await PantryAsync(client)).Should().Equal(("tej", 500m), ("tej", 1000m));
     }
 
     [Fact]

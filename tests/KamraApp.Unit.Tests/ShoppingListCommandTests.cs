@@ -376,6 +376,22 @@ public class ShoppingListCommandTests
         (_proposals.Items.Count, _proposals.Saves).Should().Be((0, 0));
     }
 
+    [Fact]
+    public async Task S3_a_row_of_a_retired_ingredient_becomes_a_proposal_without_an_ingredient()
+    {
+        var retired = Ingredient.CreateSystem(Guid.CreateVersion7(), "regi-liszt", "régi liszt", Dimension.Mass, Category.DryGoods);
+        _shopping.Ingredients[retired.Id] = (retired.Name, retired.Dimension);
+        var row = ShoppingListItem.Create(HouseholdId, retired.Id, 1, Unit.Kg, Now);
+        row.Update(true, null, null);
+        _shopping.Items.Add(row);
+
+        var proposal = (await ProposeCheckedAsync()).Items.Should().ContainSingle().Which;
+
+        (proposal.Text, proposal.IngredientId, proposal.Amount, proposal.Unit, proposal.ExpiryDate, proposal.ExpiryEstimated)
+            .Should().Be(("régi liszt", (Guid?)null, (decimal?)1m, (Unit?)Unit.Kg, (DateOnly?)null, false));
+        _shopping.Items.Should().BeEmpty();
+    }
+
     private async Task AddCheckedAsync(Ingredient ingredient, decimal? amount, string? unit)
     {
         await AddAsync(ingredient, amount, unit);
