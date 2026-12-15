@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import {
-  api, ApiError, failWith, type AmountRequest, type Ingredient, type ShoppingListItem, type ShoppingSuggestion, type Unit,
+  api, ApiError, failWith, type AmountRequest, type Ingredient, type ItemProposal, type ShoppingListItem, type ShoppingSuggestion, type Unit,
 } from './api/client'
 import { useFieldErrors } from './fieldErrors'
 import { allUnits, findIngredient, formatAmount, formatDay, formatListLine, matchesSearch, unitsOf } from './format'
@@ -176,8 +176,12 @@ function IngredientAmountForm({ prefix, heading, amountLabel, amountRequired, bu
   )
 }
 
-// US-5 (ux_flows 3. flow): the suggestions to decide on, the list itself and the minimum levels.
-export function ShoppingListPage({ onSignedOut }: { onSignedOut: (notice: string) => void }) {
+// US-5 (ux_flows 3. flow): the suggestions to decide on, the list itself and the minimum levels. onProposals: the
+// checked rows' item proposals, approved on the Készlet page (Stretch 2).
+export function ShoppingListPage({ onSignedOut, onProposals }: {
+  onSignedOut: (notice: string) => void
+  onProposals: (proposals: ItemProposal[]) => void
+}) {
   const [load, setLoad] = useState<Load>({ status: 'loading' })
   const [reloads, setReloads] = useState(0)
   const [busy, setBusy] = useState(false)
@@ -249,6 +253,27 @@ export function ShoppingListPage({ onSignedOut }: { onSignedOut: (notice: string
     if (await write(() => api.checkShoppingListItem(id, checked), '')) tick(!checked)
   }
 
+  // Stretch 2 (pipaltak_minispec S8): the existing delete for every checked row, after the browser's confirmation;
+  // a row deleted elsewhere meanwhile is not an error.
+  async function deleteChecked(rows: ShoppingListItem[]) {
+    if (!window.confirm(`Törlöd a kipipált tételeket a listáról (${rows.length} db)?`)) return
+    await write(async () => {
+      for (const row of rows) {
+        await api.deleteShoppingListItem(row.id).catch((caught: unknown) => {
+          if (!(caught instanceof ApiError && caught.code === 'SHOPPING_LIST_ITEM_NOT_FOUND')) throw caught
+        })
+      }
+    }, 'Töröltem a kipipált tételeket a listáról.')
+  }
+
+  // S9: the proposals go to the Készlet page; an empty answer (another request took the rows) stays here.
+  async function toPantry() {
+    let proposals: ItemProposal[] = []
+    if (await write(async () => { proposals = (await api.proposeCheckedItems()).items }, '')) return
+    if (proposals.length > 0) onProposals(proposals)
+    else setNotice('Nincs kipipált tétel a listádon.')
+  }
+
   return (
     <main>
       {/* ui_polish_minispec 11.: the browser's own print; the print styles leave the frame and the controls out. */}
@@ -273,21 +298,27 @@ export function ShoppingListPage({ onSignedOut }: { onSignedOut: (notice: string
           </button>
         </div>
       )}
-      {load.status === 'ready' && <Content data={load.data} busy={busy} write={write} onCheck={check} />}
+      {load.status === 'ready' && (
+        <Content data={load.data} busy={busy} write={write} onCheck={check} onDeleteChecked={deleteChecked} onToPantry={toPantry} />
+      )}
     </main>
   )
 }
 
-function Content({ data: { suggestions, items, ingredients }, busy, write, onCheck }: {
+function Content({ data: { suggestions, items, ingredients }, busy, write, onCheck, onDeleteChecked, onToPantry }: {
   data: Data
   busy: boolean
   write: Write
   onCheck: (id: string, checked: boolean) => void
+  onDeleteChecked: (rows: ShoppingListItem[]) => void
+  onToPantry: () => void
 }) {
   const minimums = ingredients.filter((i) => i.minimum)
   // v0.3.1: the search filters the loaded list in the browser.
   const [search, setSearch] = useState('')
   const shown = items.filter((i) => matchesSearch(search, i.ingredientName))
+  // Every checked row, also the ones the search hides.
+  const checked = items.filter((i) => i.checked)
 
   return (
     // ui_polish_minispec 19. (A8), the developer (2026-11-17): from 1024 px the list on the left and the suggestions on
@@ -300,6 +331,15 @@ function Content({ data: { suggestions, items, ingredients }, busy, write, onChe
           <h2 id="list-heading">A listád</h2>
           <div className="panel-body">
             <p className="hint">Amíg egy hozzávaló pipa nélkül a listán van, nem javaslom újra.</p>
+            {/* pipaltak_minispec S7: under the hint, above the search. */}
+            {items.length > 0 && (
+              <div className="actions">
+                <button type="button" disabled={busy || checked.length === 0} onClick={onToPantry}>Pipáltak készletre vétele</button>
+                <button type="button" className="secondary" disabled={busy || checked.length === 0} onClick={() => onDeleteChecked(checked)}>
+                  Pipáltak törlése
+                </button>
+              </div>
+            )}
             {items.length > 0 && (
               <form role="search" className="filters" onSubmit={(e) => e.preventDefault()}>
                 <label htmlFor="list-search">Keresés</label>

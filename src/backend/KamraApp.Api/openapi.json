@@ -869,6 +869,25 @@
         }
       }
     },
+    "/api/v1/item-proposals/from-shopping-list": {
+      "post": {
+        "tags": [
+          "ItemProposals"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmitItemProposalsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/item-proposals/{id}/approve": {
       "post": {
         "tags": [

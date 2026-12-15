@@ -4,7 +4,10 @@ A kiadások a [Semantic Versioning](https://semver.org/) szerint számozódnak; 
 
 ## [1.0.0] – 2026-12-12 – Végleges, leadott változat
 
-A leadott, azonosítható változat: az UAT 2. kör megértési észrevételeinek (K1–K3) javítása, a fióktörlő szkript és az ASP.NET Core biztonsági frissítése; új funkció nincs (feature freeze). Részletek: [uat.md](../04_quality/uat.md) „Eredmények – 2. kör”, [P-40](../07_ai/prompt_log.md), [V-110 – V-115](../07_ai/verification_log.md).
+A leadott, azonosítható változat: az UAT 2. kör megértési észrevételeinek (K1–K3) javítása, a fióktörlő szkript és az ASP.NET Core biztonsági frissítése, valamint a feature freeze alóli egyetlen kivétel, a kipipált tételek készletre vétele (Stretch 2, a fejlesztő döntése). Részletek: [uat.md](../04_quality/uat.md) „Eredmények – 2. kör”, [P-40](../07_ai/prompt_log.md), [V-110 – V-115](../07_ai/verification_log.md).
+
+### Hozzáadva
+- Bevásárlólista: „Pipáltak készletre vétele” – a kipipált tételekből tételjavaslatok lesznek a Készlet oldal jóváhagyó paneljén (mennyiség a listáról, becsült lejárat), és lekerülnek a listáról; „Pipáltak törlése” – megerősítés után törli a kipipált tételeket. Új végpont: `POST /api/v1/item-proposals/from-shopping-list`. A feature freeze alóli kivétel indoka: [scope_contract.md](../01_product/scope_contract.md) 3. Korlátok / Idő ([P-42](../07_ai/prompt_log.md), [V-117](../07_ai/verification_log.md)).
 
 ### Javítva
 - „Mit főzzek?”: az oldal kimondja az ajánlás szabályát – minden elkészíthető és legfeljebb két hozzávalóval hiányos recept megjelenik, a hamarosan lejáró tételeket felhasználók előrébb kerülnek (UAT 2. kör, K1).

@@ -41,7 +41,7 @@ A projekt célja egy olyan mérnökileg ellenőrizhető rendszer megtervezése �
 
 ## Jelenlegi állapot – 2026. december 12. (`v1.0.0`, végleges)
 
-Elkészült mindhárom lépcső: a determinisztikus mag, az egy mondatos bevitel és a csak olvasó chat, a receptötlet (Stretch 1) és a kinézet bővítése (Stretch 3). Az alkalmazás nyilvános, HTTPS-es élő példányon is fut (Azure VM, Caddy TLS-proxy, meghívókódos regisztráció; telepítés és visszaállítás kipróbálva: [kézi tesztek](docs/04_quality/manual_tests.md) MT-05, MT-06).
+Elkészült mindhárom lépcső: a determinisztikus mag, az egy mondatos bevitel és a csak olvasó chat, a receptötlet (Stretch 1), a kinézet bővítése (Stretch 3) és a kipipált tételek készletre vétele (Stretch 2, a freeze utáni kivétel). Az alkalmazás nyilvános, HTTPS-es élő példányon is fut (Azure VM, Caddy TLS-proxy, meghívókódos regisztráció; telepítés és visszaállítás kipróbálva: [kézi tesztek](docs/04_quality/manual_tests.md) MT-05, MT-06).
 
 - chat (US-6): kérdés a készletről, a lejáró tételekről, az ajánlásról és a bevásárlólistáról, négy csak olvasó MCP-eszközzel; receptötlet kérésre, amely az „Új recept” űrlapon átnézhető és menthető ([ADR-0010](docs/02_architecture/adr/0010-mcp-integracio.md));
 - a siker mérése: a North Star és a három guardrail lekérdezése, szintetikus adaton, kézzel számolt értékekkel ellenőrizve ([metrics.md](docs/01_product/metrics.md));
