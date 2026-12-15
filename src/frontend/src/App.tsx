@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type Dispatch, type SetStateAction } from 'react'
-import { api, errorMessage, type Me } from './api/client'
+import { api, errorMessage, type ItemProposal, type Me } from './api/client'
 import { AuthForm } from './AuthForm'
 import { ChatPage } from './ChatPage'
 import { newConversation, type Conversation } from './conversation'
@@ -40,7 +40,7 @@ function NotFoundPage() {
   )
 }
 
-function Page({ me, route, onSignedOut, recipeNotice, onRecipeSaved, conversation, onConversationChange }: {
+function Page({ me, route, onSignedOut, recipeNotice, onRecipeSaved, conversation, onConversationChange, pantryProposals, onProposals }: {
   me: Me
   route: Route
   onSignedOut: (notice?: string) => void
@@ -50,18 +50,21 @@ function Page({ me, route, onSignedOut, recipeNotice, onRecipeSaved, conversatio
   // The new recipe form's message, shown once on the Receptek page it opens.
   recipeNotice: string | null
   onRecipeSaved: (notice: string) => void
+  // Stretch 2: the checked shopping list rows' proposals, shown once on the Készlet page they open.
+  pantryProposals: ItemProposal[] | null
+  onProposals: (proposals: ItemProposal[]) => void
 }) {
   const recipeId = cookingRecipeId(route)
   // key: another recipe is a new cooking screen with its own state.
   if (recipeId) return <CookingPage key={recipeId} recipeId={recipeId} onSignedOut={onSignedOut} />
   if (route === routes.recommendations) return <RecommendationsPage onSignedOut={onSignedOut} />
-  if (route === routes.shopping) return <ShoppingListPage onSignedOut={onSignedOut} />
+  if (route === routes.shopping) return <ShoppingListPage onSignedOut={onSignedOut} onProposals={onProposals} />
   if (route === routes.chat) return <ChatPage conversation={conversation} onChange={onConversationChange} onSignedOut={onSignedOut} />
   if (route === routes.recipes) return <RecipesPage notice={recipeNotice} onSignedOut={onSignedOut} />
   if (route === routes.newRecipe) return <RecipeForm onSaved={onRecipeSaved} onSignedOut={onSignedOut} />
   if (route === routes.profile) return <ProfilePage me={me} onSignedOut={onSignedOut} />
   if (route === notFoundRoute) return <NotFoundPage />
-  return <PantryPage onSignedOut={onSignedOut} />
+  return <PantryPage onSignedOut={onSignedOut} proposals={pantryProposals} />
 }
 
 export default function App() {
@@ -75,11 +78,13 @@ export default function App() {
     setState({ screen: 'login', notice })
   }, [])
   const [recipeNotice, setRecipeNotice] = useState<string | null>(null)
+  const [pantryProposals, setPantryProposals] = useState<ItemProposal[] | null>(null)
   // Shown once: leaving the Receptek page drops it.
   const [noticeRoute, setNoticeRoute] = useState(route)
   if (route !== noticeRoute) {
     setNoticeRoute(route)
     if (route !== routes.recipes) setRecipeNotice(null)
+    if (route !== routes.pantry) setPantryProposals(null)
   }
 
   // ui_polish_minispec 6.: the browser tab names the page.
@@ -131,6 +136,11 @@ export default function App() {
             onRecipeSaved={(notice) => {
               setRecipeNotice(notice)
               window.location.hash = routes.recipes
+            }}
+            pantryProposals={pantryProposals}
+            onProposals={(proposals) => {
+              setPantryProposals(proposals)
+              window.location.hash = routes.pantry
             }}
           />
         </Layout>

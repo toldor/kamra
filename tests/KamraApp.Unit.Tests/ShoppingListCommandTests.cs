@@ -312,6 +312,7 @@ public class ShoppingListCommandTests
         await AddCheckedAsync(Tej, 1, "l");
         await AddCheckedAsync(Olaj, null, null);
         await AddAsync(Tejfol, 50, "g");
+        _locks.Locked.Clear();
 
         await ProposeCheckedAsync();
 

@@ -70,7 +70,7 @@ public sealed class SubmitItemProposals(IIngredientParser parser, IItemProposalR
         return (proposal, ingredient, mismatch);
     }
 
-    private static ItemProposalResponse Response(ItemProposal proposal, Ingredient? ingredient, bool unitMismatch,
+    internal static ItemProposalResponse Response(ItemProposal proposal, Ingredient? ingredient, bool unitMismatch,
         ILookup<Guid, PantryEntry> stock) =>
         new(proposal.Id, proposal.Text, ingredient?.Id, ingredient?.Name, ingredient?.Dimension, proposal.Amount, proposal.Unit, unitMismatch,
             proposal.ExpiryDate, proposal.ExpiryEstimated, proposal.ExpiryText, ingredient is null ? null : InStock(stock[ingredient.Id]));

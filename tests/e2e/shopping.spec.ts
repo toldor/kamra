@@ -99,3 +99,43 @@ test('a minimum level with a long name stays inside its panel', async ({ page })
   expect(button!.x + button!.width).toBeLessThanOrEqual(panel!.x + panel!.width)
   await expectNoHorizontalScroll(page)
 })
+
+// Stretch 2 (pipaltak_minispec S7-S9): the checked rows become proposals on the Készlet page; the row without an
+// amount asks for one there, the unchecked row stays on the list.
+test('the checked items are approved into the pantry and leave the list', async ({ page }) => {
+  await registerFreshHousehold(page)
+  await page.getByRole('navigation', { name: 'Oldalak' }).getByRole('link', { name: 'Bevásárlólista' }).click()
+  const form = page.getByRole('form', { name: 'Új tétel a listára' })
+  for (const [ingredient, amount, unit] of [['tej', '1', 'l'], ['kenyér', '', ''], ['paprika', '', '']]) {
+    await form.getByLabel('Hozzávaló').fill(ingredient)
+    if (amount) {
+      await form.getByLabel('Mennyiség (nem kötelező)').fill(amount)
+      await form.getByLabel('Mértékegység').selectOption(unit)
+    }
+    await form.getByRole('button', { name: 'Felveszem' }).click()
+    await expect(page.getByRole('checkbox', { name: amount ? `${ingredient} – ${amount} ${unit}` : ingredient })).toBeVisible()
+  }
+  for (const name of ['tej – 1 l', 'kenyér']) {
+    const saved = page.waitForResponse((r) => r.request().method() === 'PUT' && r.url().includes('/shopping-list/items/'))
+    await page.getByRole('checkbox', { name }).check()
+    expect((await saved).ok()).toBe(true)
+  }
+
+  await page.getByRole('button', { name: 'Pipáltak készletre vétele' }).click()
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Készlet' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Javaslatok (2)' })).toBeFocused()
+  await page.getByRole('button', { name: 'Jóváhagyom (2)' }).click()
+  const bread = page.getByRole('group', { name: '»kenyér«' })
+  await expect(bread).toContainText('Add meg a mennyiséget.')
+  await bread.getByLabel('Mennyiség').fill('1')
+  await bread.getByLabel('Mértékegység').selectOption('db')
+  await page.getByRole('button', { name: 'Jóváhagyom (1)' }).click()
+
+  await expect(page.getByText('Felvettem a kamrádba: kenyér 1 db.')).toBeVisible()
+  await expect(page.getByRole('listitem', { name: /tej/ })).toContainText('1 l')
+  await expectNoHorizontalScroll(page)
+  await page.getByRole('navigation', { name: 'Oldalak' }).getByRole('link', { name: 'Bevásárlólista' }).click()
+  await expect(page.getByRole('checkbox', { name: 'paprika' })).toBeVisible()
+  await expect(page.getByRole('checkbox')).toHaveCount(1)
+})
