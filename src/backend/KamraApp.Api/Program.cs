@@ -70,6 +70,7 @@ builder.Services.AddScoped<ListShoppingList>();
 builder.Services.AddScoped<AddShoppingListItem>();
 builder.Services.AddScoped<UpdateShoppingListItem>();
 builder.Services.AddScoped<DeleteShoppingListItem>();
+builder.Services.AddScoped<ProposeCheckedItems>();
 builder.Services.AddScoped<ListShoppingSuggestions>();
 builder.Services.AddScoped<AcceptShoppingSuggestion>();
 builder.Services.AddScoped<RejectShoppingSuggestion>();

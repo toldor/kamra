@@ -1,6 +1,7 @@
 using KamraApp.Api.Auth;
 using KamraApp.Application.ItemProposals;
 using KamraApp.Application.Pantry;
+using KamraApp.Application.ShoppingList;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
@@ -24,6 +25,14 @@ public sealed class ItemProposalsController : ControllerBase
     public async Task<IActionResult> Submit(SubmitItemProposalsRequest? request, [FromServices] SubmitItemProposals submitItemProposals,
         CancellationToken cancellationToken) =>
         StatusCode(StatusCodes.Status201Created, await submitItemProposals.ExecuteAsync(request, cancellationToken));
+
+    // Stretch 2 (pipaltak_minispec S1): the checked shopping list rows become proposals, without the LLM. Here, not
+    // under /shopping-list: the generated OpenAPI takes a shared schema's nullability from its first use (Dimension).
+    [HttpPost("from-shopping-list")]
+    [Produces("application/json")]
+    public Task<SubmitItemProposalsResponse> FromShoppingList([FromServices] ProposeCheckedItems proposeCheckedItems,
+        CancellationToken cancellationToken) =>
+        proposeCheckedItems.ExecuteAsync(cancellationToken);
 
     // ADR-0007: 201 for the approval that created the pantry item, 200 with the same item for a repeat.
     [HttpPost("{id:guid}/approve")]
