@@ -182,7 +182,7 @@ A kurzus-kiírás 5. pontja szerinti kézi tesztek: ki, mikor, melyik verzión, 
 
 - **Cél:** a freeze utáni kivétel (Stretch 2) kézi ellenőrzése a célkörnyezetben, a kitelepítés után.
 - **Környezet:** az élő példány, `release/v1.0.0` @ `b1caefa` (frissítés előtt mentés; a build 253 mp; `/health`, HSTS, 308-as átirányítás, zárt 8080/5432, az új végpont bejelentkezés nélkül 401).
-- **Adatok:** a `tomi@pelda.hu` bemutatófiók.
+- **Adatok:** a `tomi@pelda.hu` bemutatófiók; utána a fiók mentés után törölve ([delete-account.sql](../05_security_ops/delete-account.sql)) és a `demo-seed.mjs`-sel újratöltve (runbook 9. lépés: 35 tétel, 3 minimumszint, 3 listatétel; 8 elkészíthető és 10 majdnem elkészíthető recept).
 - **Végrehajtó:** a fejlesztő; a kitelepítés és a technikai ellenőrzés: az MI.
 - **Lépések:** a két gomb helye és tiltása; kipipált tétel mennyiséggel és mennyiség nélkül → „Pipáltak készletre vétele” → Készlet oldal a javaslatokkal és az üzenettel → a hiányzó mennyiség hibája, pótlása, jóváhagyás → a tételek a készletben, becsült lejárattal; a pipa nélküli tétel a listán marad; „Pipáltak törlése” Mégse, majd OK.
 - **Eredmény:** **PASS**.
