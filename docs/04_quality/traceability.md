@@ -92,7 +92,7 @@ Rövidítések a tesztoszlopban – Unit: `tests/KamraApp.Unit.Tests`, Int.: `te
 
 | # | Követelmény | Bizonyíték | Állapot |
 |---|---|---|---|
-| NF-1 | 360 px-es szélesség vízszintes görgetés nélkül; az e2e asztali Chrome-on és 360 px-en fut | Mind a 41 e2e teszt mindkét nézetben, a görgetés-ellenőrzéssel; képernyőképek: `docs/assets/*-360.png`, `docs/assets/v080-*.png` | Megvalósítva |
+| NF-1 | 360 px-es szélesség vízszintes görgetés nélkül; az e2e asztali Chrome-on és 360 px-en fut | Mind a 42 e2e teszt mindkét nézetben, a görgetés-ellenőrzéssel; képernyőképek: `docs/assets/*-360.png`, `docs/assets/v100-*.png` | Megvalósítva |
 | NF-2 | A felület nyelve magyar | Vitest-tesztek a pontos szövegekre; ux_flows | Megvalósítva |
 | NF-3 | Indítás `docker compose up`-pal 15 percen belül tiszta gépen | [manual_tests.md](manual_tests.md) MT-02: 1 p 26 mp; [deploy_runbook.md](../05_security_ops/deploy_runbook.md) | Megvalósítva |
 | NF-4 | Domain + Application sorlefedettség ≥ 80%, CI-ban mérve | CI `backend` job, a lefedettségi kapu | Megvalósítva |

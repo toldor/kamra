@@ -703,3 +703,13 @@ A leadandó csomag (3.J, H) 10–20 kulcspromptot kér kontextussal és kimenet-
 - **Érintett fájlok:** `ProposeCheckedItems.cs` (új), `ItemProposalResponses.cs`, `SubmitItemProposals.cs`, `ItemProposalsController.cs`, `Program.cs`, `openapi.json`; `ShoppingListPage.tsx`, `PantryPage.tsx`, `App.tsx`, `api/client.ts`, `schema.d.ts`; tesztek: `ShoppingListCommandTests.cs`, `ShoppingFakes.cs`, `ShoppingListApiTests.cs`, `ShoppingListPage.test.tsx`, `shopping.spec.ts`; doksik: scope_contract, capability_map, api, CONTEXT, ux_flows, traceability, test_report, changelog, self_assessment, 00_index, README. A repón kívül: `04_munkaanyagok\leadas\pipaltak_minispec.md`, `pipaltak_doksi_szovegek.md`. Az MI commitolt és pusholt (a fejlesztő engedélyével).
 - **Validálás:** [V-117](verification_log.md); CI: [run 49570530032](https://github.com/toldor/kamra/actions/runs/49570530032).
 - **Mit változtattam / döntésem:** [fejlesztő tölti ki]
+
+### P-43 – Az élő példány frissítése, MT-09 és a képernyőképek a `v1.0.0`-ról
+- **Dátum:** 2026-12-15
+- **Cél:** a Stretch 2 kitelepítése és kézi próbája az élő példányon; a README és a dolgozat képernyőképei a végleges felületről.
+- **Eszköz:** Claude Code (claude-opus-5-5) – kitelepítés SSH-n a runbook szerint, a bemutatófiók törlése, Playwright-szkript a képekhez.
+- **Prompt összefoglaló:** „vezess végig a folyamaton és amit tudsz azt csináld meg te”; „a tomi@pelda.hu fiókkal teszteltem, minden jó volt”; „a bevásárlólista oldalról és a mit főzzek oldalról inkább asztali gép méretezésű képek készüljenek … ami a szakdogába kerül, az olyan legyen mindenképp”.
+- **AI javaslat (eredeti):** (1) frissítés mentéssel, `build --pull`, ellenőrzés a runbook 8. lépése szerint és az új végpont 401-es válaszával; (2) a kézi próbát eldobható fiókkal ajánlotta – a fejlesztő a `tomi@pelda.hu` fiókot használta, ezért a fiók utána törölve és újratöltve (MT-09); (3) a képek a helyi e2e stacken, LLM-csonkkal, a `demo-seed.mjs` adataival, 360 és 1280 px-en; minden kép mobilnézetben, a Receptek és a Készlet asztali nézetben is. Mellékesen: a kenyér tömegre váltásának felmérése (migráció, a meglévő darabos adat) – a fejlesztő elvetette.
+- **Érintett fájlok:** `docs/assets/v100-*.png` (9 új), a 7 `v080-*.png` törölve, `README.md`, `traceability.md` (NF-1: a képek és az e2e szám), `manual_tests.md` (MT-09). A repón kívül: `04_munkaanyagok\leadas\kepernyokepek.mjs`.
+- **Validálás:** [V-118](verification_log.md); MT-09.
+- **Mit változtattam / döntésem:** a „Mit főzzek?” és a Bevásárlólista képe asztali nézetben készüljön (a dolgozatban mindenképp); a Bevásárlólista képe új ábraként a dolgozat 4. fejezetébe kerül; a kenyér darabban marad.
