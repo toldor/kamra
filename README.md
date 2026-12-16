@@ -195,6 +195,7 @@ Ezután nyisd meg: **http://localhost:8080** → *Regisztrálj* → e-mail-cím 
 - Állapot: `curl http://localhost:8080/health` → `Healthy`. Napló: `docker compose logs api`.
 - Leállítás: `docker compose down` (az adatok megmaradnak); minden adat törlése: `docker compose down -v`.
 - A `.env` csak a gépeden létezik, soha nem kerül a repóba. Helyi futtatáshoz a `.env.example` helykitöltő értékei elegendők; más környezetben cseréld le a jelszót.
+- **AI-funkciók:** a repó nem tartalmaz API-kulcsot, ezért helyben alapértelmezésben ki vannak kapcsolva (`Llm__Enabled=false`). Ilyenkor a Készlet oldalon nincs mondatos bevitel, és a menüből hiányzik a Kérdezz oldal. Ez nem hiba: a készlet, az ajánlás, a főzés, a bevásárlólista és a receptek teljesen működnek. Bekapcsolásuk saját Gemini API-kulccsal: a `.env`-ben `Llm__Enabled=true` és `Llm__ApiKey=<kulcs>`, majd `docker compose up -d`. Az élő példányon mindkét funkció be van kapcsolva.
 
 ### Környezeti változók
 
@@ -206,7 +207,7 @@ Ezután nyisd meg: **http://localhost:8080** → *Regisztrálj* → e-mail-cím 
 | `ConnectionStrings__Default` | Csak a Compose nélküli, helyi `dotnet run`-hoz | `Host=localhost;…` |
 | `DataProtection__KeysPath` | A cookie-kulcsok helye (Compose-ban a `dpkeys` volume, így újraindítás után is bejelentkezve maradsz) | Compose-ban `/keys` |
 | `RateLimiting__Auth__PermitLimit`, `RateLimiting__Auth__WindowSeconds` | Bejelentkezés és regisztráció: kérések száma IP-címenként egy időablakban | `10`, `60` |
-| `Llm__Enabled` | A mondatos bevitel kapcsolója; bekapcsolva kulcs nélkül az alkalmazás nem indul | `false` |
+| `Llm__Enabled` | A két AI-funkció közös kapcsolója: a mondatos bevitel (Készlet oldal) és a Kérdezz oldal chatje a receptötlettel. Kikapcsolva mindkettő rejtve marad, a többi funkció változatlanul működik; bekapcsolva kulcs nélkül az alkalmazás nem indul | `false` |
 | `Llm__ApiKey` | Gemini API-kulcs; csak a `.env`-ben vagy a shell környezetében, soha nem a repóban | üres |
 | `RateLimiting__ItemProposals__PermitLimit`, `RateLimiting__ItemProposals__WindowSeconds` | Mondatos bevitel: kérések száma háztartásonként egy időablakban | `20`, `600` |
 | `Llm__ChatModel` | A chat modellje; üresen a `Llm__Model` értéke | üres |
