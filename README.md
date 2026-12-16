@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/toldor/kamra/actions/workflows/ci.yml/badge.svg)](https://github.com/toldor/kamra/actions/workflows/ci.yml)
 
-**Élő példány:** https://kamra-demo.austriaeast.cloudapp.azure.com (bemutatási célú, 2027. jan. 22-ig; a regisztrációhoz meghívókód kell, a tesztfiók adatait a témavezető külön kapja; [ADR-0014](docs/02_architecture/adr/0014-elo-kitelepites-azure-caddy.md))
+**Élő példány:** https://kamra-demo.austriaeast.cloudapp.azure.com (bemutatási célú, 2027. jan. 22-ig; a regisztrációhoz meghívókód kell; a tesztfiók adatai a leadott elektronikus mellékletben, az `ELO_PELDANY.txt`-ben; [ADR-0014](docs/02_architecture/adr/0014-elo-kitelepites-azure-caddy.md))
 
 ## A projektről
 
@@ -39,9 +39,9 @@ A projekt célja egy olyan mérnökileg ellenőrizhető rendszer megtervezése �
 4. főzés után következetesen frissíti a készletet;
 5. az AI-t csak ellenőrzött, validált és felhasználói jóváhagyással működő folyamatokban használja.
 
-## Jelenlegi állapot – 2026. november 22.
+## Jelenlegi állapot – 2026. december 12. (`v1.0.0`, végleges)
 
-Elkészült mindhárom lépcső: a determinisztikus mag, az egy mondatos bevitel és a csak olvasó chat, a receptötlet (Stretch 1) és a kinézet bővítése (Stretch 3). Az alkalmazás nyilvános, HTTPS-es élő példányon is fut (Azure VM, Caddy TLS-proxy, meghívókódos regisztráció; telepítés és visszaállítás kipróbálva: [kézi tesztek](docs/04_quality/manual_tests.md) MT-05, MT-06).
+Elkészült mindhárom lépcső: a determinisztikus mag, az egy mondatos bevitel és a csak olvasó chat, a receptötlet (Stretch 1), a kinézet bővítése (Stretch 3) és a kipipált tételek készletre vétele (Stretch 2, a freeze utáni kivétel). Az alkalmazás nyilvános, HTTPS-es élő példányon is fut (Azure VM, Caddy TLS-proxy, meghívókódos regisztráció; telepítés és visszaállítás kipróbálva: [kézi tesztek](docs/04_quality/manual_tests.md) MT-05, MT-06).
 
 - chat (US-6): kérdés a készletről, a lejáró tételekről, az ajánlásról és a bevásárlólistáról, négy csak olvasó MCP-eszközzel; receptötlet kérésre, amely az „Új recept” űrlapon átnézhető és menthető ([ADR-0010](docs/02_architecture/adr/0010-mcp-integracio.md));
 - a siker mérése: a North Star és a három guardrail lekérdezése, szintetikus adaton, kézzel számolt értékekkel ellenőrizve ([metrics.md](docs/01_product/metrics.md));
@@ -56,24 +56,24 @@ Elkészült mindhárom lépcső: a determinisztikus mag, az egy mondatos bevitel
 
 Az aktuális képességállapot: [capability map](docs/01_product/capability_map.md).
 
-A `v0.6.0` (chat, az UAT 1. kör javításai) nov. 12-én, a `v0.7.0` (receptötlet a chatből, Stretch 1) nov. 16-án, a `v0.8.0` (kinézet és kezelhetőség, a mérőszámok lekérdezése, CAP-12) nov. 19-én, a `v0.9.0` (élő, nyilvános HTTPS-kitelepítés, meghívókódos regisztráció) nov. 22-én elkészült. A feature freeze nov. 20. óta érvényes: csak javítás és dokumentáció kerül be. Következő mérföldkő: **dec. 4.** – a felhasználói kipróbálás 2. köre az élő példányon (nov. 25–27.), a javítások és az újratesztelés; utána **dec. 11.** – a végleges változat. Az első felhasználói kipróbálás nov. 1-jén lezajlott ([UAT](docs/04_quality/uat.md)). A teljes ütemezés: [scope_contract.md](docs/01_product/scope_contract.md) (3. Korlátok / Idő).
+A `v0.6.0` (chat, az UAT 1. kör javításai) nov. 12-én, a `v0.7.0` (receptötlet a chatből, Stretch 1) nov. 16-án, a `v0.8.0` (kinézet és kezelhetőség, a mérőszámok lekérdezése, CAP-12) nov. 19-én, a `v0.9.0` (élő, nyilvános HTTPS-kitelepítés, meghívókódos regisztráció) nov. 22-én, a `v1.0.0` (az UAT 2. kör észrevételeinek javítása, végleges változat) dec. 12-én elkészült. A feature freeze nov. 20. óta érvényes: csak javítás és dokumentáció kerül be. A felhasználói kipróbálás 2. köre nov. 30-án az élő példányon lezajlott (3 fő), a megértési észrevételei (K1–K3) a `v1.0.0`-ban javítva. Hátravan: **dec. 12–19.** a témavezetői kipróbálás az élő példányon, **dec. 19.** a hivatalos leadás. Az első felhasználói kipróbálás nov. 1-jén lezajlott ([UAT](docs/04_quality/uat.md)). A teljes ütemezés: [scope_contract.md](docs/01_product/scope_contract.md) (3. Korlátok / Idő).
 
 ## Használat röviden
 
-A képek a `v0.8.0` felületéről, kitalált adatokkal készültek; az AI-képeken a tesztkörnyezet LLM-csonkjának válasza látszik. A teljes bemutató menete: [demóforgatókönyv](docs/06_release/demo_script.md).
+A képek a `v1.0.0` felületéről, a bemutatófiók mintaadataival (`tests/perf/demo-seed.mjs`) készültek; az AI-képeken a tesztkörnyezet LLM-csonkjának válasza látszik. A teljes bemutató menete: [demóforgatókönyv](docs/06_release/demo_script.md).
 
 1. **Készlet:** rögzítsd, mit vettél – tételenként az „Új tétel” kártyán, vagy egy mondatban a „Mondatos bevitel” mezőben. Lejárat nélkül a rendszer a kategóriából becsül; a hamarosan lejáró tételt jelöli.
-   ![A Készlet oldal asztali nézetben](docs/assets/v080-keszlet-1280.png)
+   ![A Készlet oldal asztali nézetben](docs/assets/v100-keszlet-1280.png)
 2. **Mondatos bevitel:** a mondatból szerkeszthető kártyák lesznek; a készletbe csak a „Jóváhagyom” után kerül bármi.
-   <img src="docs/assets/v080-mondatos-bevitel-360.png" alt="Javaslatkártyák egy mondatból" width="240">
+   <img src="docs/assets/v100-mondatos-bevitel-360.png" alt="Javaslatkártyák egy mondatból" width="240">
 3. **Mit főzzek?:** elöl a hamarosan lejáró alapanyagot felhasználó receptek; a majdnem elkészíthetőnél a hiány „van / kell” bontásban, egy kattintással a listára tehető.
-   <img src="docs/assets/v080-mit-fozzek-360.png" alt="A Mit főzzek? oldal" width="240">
+   ![A Mit főzzek? oldal asztali nézetben](docs/assets/v100-mit-fozzek-1280.png)
 4. **Főzés:** add meg, mennyit használtál fel; a rendszer a legkorábban lejáró tételtől von le, és megmutatja, mi fogyott el.
-   <img src="docs/assets/v080-fozes-360.png" alt="A főzés megerősítése" width="240">
-5. **Bevásárlólista:** az elfogyott vagy a minimumszint alá csökkent hozzávalóból javaslat lesz, az okával; te döntöd el, felkerül-e.
-   <img src="docs/assets/v080-bevasarlolista-360.png" alt="Bevásárlójavaslat" width="240">
+   <img src="docs/assets/v100-fozes-360.png" alt="A főzés megerősítése" width="240">
+5. **Bevásárlólista:** az elfogyott vagy a minimumszint alá csökkent hozzávalóból javaslat lesz, az okával; te döntöd el, felkerül-e. A kipipált tételeket egy gombbal a készletbe veheted, vagy törölheted a listáról.
+   ![A bevásárlólista asztali nézetben, két kipipált tétellel](docs/assets/v100-bevasarlolista-1280.png)
 6. **Kérdezz:** kérdezz a készletedről élő nyelven, vagy kérj receptötletet; a chat csak olvas, a receptet te mented el.
-   <img src="docs/assets/v080-kerdezz-360.png" alt="A Kérdezz oldal" width="240"> <img src="docs/assets/v080-receptotlet-360.png" alt="Receptötlet" width="240">
+   <img src="docs/assets/v100-kerdezz-360.png" alt="A Kérdezz oldal" width="240"> <img src="docs/assets/v100-receptotlet-360.png" alt="Receptötlet" width="240">
 
 ## MVP-lépcsők
 
@@ -195,6 +195,7 @@ Ezután nyisd meg: **http://localhost:8080** → *Regisztrálj* → e-mail-cím 
 - Állapot: `curl http://localhost:8080/health` → `Healthy`. Napló: `docker compose logs api`.
 - Leállítás: `docker compose down` (az adatok megmaradnak); minden adat törlése: `docker compose down -v`.
 - A `.env` csak a gépeden létezik, soha nem kerül a repóba. Helyi futtatáshoz a `.env.example` helykitöltő értékei elegendők; más környezetben cseréld le a jelszót.
+- **AI-funkciók:** a repó nem tartalmaz API-kulcsot, ezért helyben alapértelmezésben ki vannak kapcsolva (`Llm__Enabled=false`). Ilyenkor a Készlet oldalon nincs mondatos bevitel, és a menüből hiányzik a Kérdezz oldal. Ez nem hiba: a készlet, az ajánlás, a főzés, a bevásárlólista és a receptek teljesen működnek. Bekapcsolásuk saját Gemini API-kulccsal: a `.env`-ben `Llm__Enabled=true` és `Llm__ApiKey=<kulcs>`, majd `docker compose up -d`. Az élő példányon mindkét funkció be van kapcsolva.
 
 ### Környezeti változók
 
@@ -206,7 +207,7 @@ Ezután nyisd meg: **http://localhost:8080** → *Regisztrálj* → e-mail-cím 
 | `ConnectionStrings__Default` | Csak a Compose nélküli, helyi `dotnet run`-hoz | `Host=localhost;…` |
 | `DataProtection__KeysPath` | A cookie-kulcsok helye (Compose-ban a `dpkeys` volume, így újraindítás után is bejelentkezve maradsz) | Compose-ban `/keys` |
 | `RateLimiting__Auth__PermitLimit`, `RateLimiting__Auth__WindowSeconds` | Bejelentkezés és regisztráció: kérések száma IP-címenként egy időablakban | `10`, `60` |
-| `Llm__Enabled` | A mondatos bevitel kapcsolója; bekapcsolva kulcs nélkül az alkalmazás nem indul | `false` |
+| `Llm__Enabled` | A két AI-funkció közös kapcsolója: a mondatos bevitel (Készlet oldal) és a Kérdezz oldal chatje a receptötlettel. Kikapcsolva mindkettő rejtve marad, a többi funkció változatlanul működik; bekapcsolva kulcs nélkül az alkalmazás nem indul | `false` |
 | `Llm__ApiKey` | Gemini API-kulcs; csak a `.env`-ben vagy a shell környezetében, soha nem a repóban | üres |
 | `RateLimiting__ItemProposals__PermitLimit`, `RateLimiting__ItemProposals__WindowSeconds` | Mondatos bevitel: kérések száma háztartásonként egy időablakban | `20`, `600` |
 | `Llm__ChatModel` | A chat modellje; üresen a `Llm__Model` értéke | üres |
@@ -256,7 +257,7 @@ Az e2e tesztekhez a tesztelt Api-t emelt bejelentkezési limittel érdemes indí
 | 2. lépcső | AI-alapú egy mondatos készletbevitel | Kész (`v0.5.0`, nov. 8.; eredeti cél: nov. 3.) |
 | 3. lépcső | Olvasási célú chat és mérési funkciók | Kész (`v0.6.0`, nov. 12.) |
 | Bővítések | Receptötlet a chatből (Stretch 1), kinézet és kezelhetőség (Stretch 3), a mérőszámok lekérdezése | Kész (`v0.7.0`, nov. 16.; `v0.8.0`, nov. 17–19.) |
-| Lezárás | Teljesítménymérés, demóforgatókönyv, önértékelés; élő, publikus HTTPS-kitelepítés; a felhasználói kipróbálás 2. köre; javított dolgozat és alkalmazás | Folyamatban (nov. 20.: az első teljes dolgozat, kész; nov. 22.: az élő példány, kész, `v0.9.0`; dec. 4.: a javított változat; dec. 11.: a végleges változat) |
+| Lezárás | Teljesítménymérés, demóforgatókönyv, önértékelés; élő, publikus HTTPS-kitelepítés; a felhasználói kipróbálás 2. köre; javított dolgozat és alkalmazás | Kész (nov. 20.: az első teljes dolgozat; nov. 22.: az élő példány, `v0.9.0`; nov. 30.: a felhasználói kipróbálás 2. köre; dec. 4.: a javított dolgozat; dec. 12.: a végleges változat, `v1.0.0`) |
 
 ## Biztonsági és minőségi alapelvek
 

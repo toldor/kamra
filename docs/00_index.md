@@ -62,10 +62,10 @@ Minden fájl a kóddal együtt frissül (lásd `AGENTS.md` 9. pont).
 | Fájl | Tartalom | Állapot |
 |---|---|---|
 | [test_strategy.md](04_quality/test_strategy.md) | Teszt piramis, mock stratégia, CI quality gate-ek | Kész |
-| [test_report.md](04_quality/test_report.md) | Utolsó futás eredménye, lefedettség, ismert hiányok | Kész (1261 teszt, P1–P20, LLM- és chat-mérés, zöld CI) |
-| [manual_tests.md](04_quality/manual_tests.md) | Kézi tesztjegyzőkönyv (kiírás 5. pont) | Kész (MT-01–MT-06; az élő példány telepítése és visszaállítása: MT-05, MT-06) |
+| [test_report.md](04_quality/test_report.md) | Utolsó futás eredménye, lefedettség, ismert hiányok | Kész (1279 teszt, P1–P20, LLM- és chat-mérés, zöld CI) |
+| [manual_tests.md](04_quality/manual_tests.md) | Kézi tesztjegyzőkönyv (kiírás 5. pont) | Kész (MT-01–MT-08; az élő példány telepítése, visszaállítása és frissítése: MT-05 – MT-07) |
 | [traceability.md](04_quality/traceability.md) | Megfeleltetés: követelmény → flow → végpont és képernyő → teszt | Kész |
-| [uat.md](04_quality/uat.md) | Felhasználói kipróbálás terve, két kör | Kész az 1. körre (nov. 1., 4 résztvevő); a 2. kör az élő példányon (nov. 25–27.) |
+| [uat.md](04_quality/uat.md) | Felhasználói kipróbálás terve, két kör | Kész az 1. körre (nov. 1., 4 résztvevő); a 2. kör az élő példányon (nov. 30., 3 résztvevő) |
 | [performance.md](04_quality/performance.md) | Teljesítmény-alapmérés, a mért szűk keresztmetszet | Kész (az ajánlás p95 18–22 ms) |
 | [postmortem.md](04_quality/postmortem.md) | Post-mortem egy valós hibáról (bónusz) | Kész |
 
@@ -78,6 +78,7 @@ Minden fájl a kóddal együtt frissül (lásd `AGENTS.md` 9. pont).
 | [threat_model.md](05_security_ops/threat_model.md) | STRIDE fenyegetések (≥6), mitigáció, residual risk | Kész (17 fenyegetés, az MI-funkcióké és az élő példányé is) |
 | [privacy_licensing.md](05_security_ops/privacy_licensing.md) | Adatkategóriák, adatáramlás, AI adatküldési szabály, licencek | Kész |
 | [deploy_runbook.md](05_security_ops/deploy_runbook.md) | Deploy lépések, rollback, ≥2 incident forgatókönyv | Kész (3 incidens; tiszta környezetben kipróbálva, MT-02; élő példány az Azure-ban, MT-05, MT-06) |
+| [delete-account.sql](05_security_ops/delete-account.sql) | Az üzemeltetői fióktörlés: fiók, háztartás és minden adata, sorrendben (V-111) | Kész (1 integrációs teszt; az élő példányon használva) |
 | [observability.md](05_security_ops/observability.md) | Naplózás, health check, metrikák, debugging guide | Kész (3 naplóalapú metrika; külön metrikagyűjtő szándékosan nincs) |
 
 ---
@@ -88,7 +89,7 @@ Minden fájl a kóddal együtt frissül (lásd `AGENTS.md` 9. pont).
 |---|---|---|
 | [demo_script.md](06_release/demo_script.md) | 5-7 perces stabil demo forgatókönyv | Kész |
 | [self_assessment.md](06_release/self_assessment.md) | Kötelező önértékelés kategóriánként (4.5 pont a PDF-ben) | Kész |
-| [changelog.md](06_release/changelog.md) | Release notes, scope változások | Kész (0.1.0 – 0.9.0) |
+| [changelog.md](06_release/changelog.md) | Release notes, scope változások | Kész (0.1.0 – 1.0.0) |
 
 ---
 

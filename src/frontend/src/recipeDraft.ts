@@ -2,7 +2,8 @@ import type { RecipeIdea, Unit } from './api/client'
 
 // The draft of the Új recept form (M14): it survives a reload or signing in again in this tab, and it is forgotten
 // after saving or Mégse. aiSuggested: filled from a recipe idea of the chat (receptotlet_minispec 4.-6.).
-export type Row = { key: string; ingredient: string; amount: string; unit: Unit }
+// fromIdea: the row came from the chat's idea, so its unit is the idea's (a row added by hand has none).
+export type Row = { key: string; ingredient: string; amount: string; unit: Unit; fromIdea?: boolean }
 export type Draft = { name: string; servings: string; instructions: string; rows: Row[]; aiSuggested?: boolean }
 
 const draftKey = 'kamra:recipe-draft'
@@ -34,7 +35,7 @@ export function storeRecipeIdea(idea: RecipeIdea) {
     name: idea.name,
     servings: String(idea.servings),
     instructions: idea.instructions,
-    rows: idea.ingredients.map((i) => ({ ...newRow(), ingredient: i.name, amount: String(i.amount), unit: i.unit })),
+    rows: idea.ingredients.map((i) => ({ ...newRow(), ingredient: i.name, amount: String(i.amount), unit: i.unit, fromIdea: true })),
     aiSuggested: true,
   })
 }

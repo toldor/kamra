@@ -10,6 +10,7 @@ A kurzus-kiírás 5. pontja szerinti kézi tesztek: ki, mikor, melyik verzión, 
 | MT-04 | Visszaállás az előző kiadásra (rollback) a runbook szerint | 2026-10-25 | `v0.3.0` → `v0.2.0` → `v0.3.0` | a fejlesztő | PASS |
 | MT-05 | Az élő példány telepítése egy Azure VM-re a runbook szerint, mért idővel és memóriával; ellenőrzés kívülről | 2026-11-22 | `feature/live-deploy @ 434cb4d` | a fejlesztő, az MI lépésenkénti vezetésével | PASS |
 | MT-06 | Mentés, az adatbázis törlése és visszaállítása az élő példányon | 2026-11-22 | `feature/live-deploy @ 434cb4d` | a fejlesztő | PASS |
+| MT-07 | Az élő példány frissítése a `v0.9.0` kiadásra a runbook szerint | 2026-11-24 | `434cb4d` → `v0.9.0` (`875149f`) | a fejlesztő | PASS, 1 megfigyeléssel (E4) |
 
 ## MT-01 – A fő folyamat a fejlesztő gépén
 
@@ -140,3 +141,48 @@ A kurzus-kiírás 5. pontja szerinti kézi tesztek: ki, mikor, melyik verzión, 
 | 5 | Belépés `tomi@pelda.hu`-ként | sikerül, az adatok megvannak | a fejlesztő szerint a várt eredmény | – |
 
 - **Eredmény:** **PASS.** A mentésből egy másodperc alatt visszaállt a törölt adatbázis, adatvesztés nélkül. A tanúsítvány-volume (`caddy_data`) a lépések alatt megmaradt.
+
+## MT-07 – Az élő példány frissítése a `v0.9.0`-ra
+
+- **Cél:** a [deploy_runbook.md](../05_security_ops/deploy_runbook.md) „Élő példány (Azure)” / „Frissítés és visszaállás” része a célkörnyezetben.
+- **Környezet és adatok:** az MT-05 példánya, a `tomi@pelda.hu` bemutató adataival.
+
+| # | Lépés | Elvárt | Tényleges |
+|---|---|---|---|
+| 1 | Belépés SSH-val | bejut | **először időtúllépés** (`Connection timed out`), lásd E4; az NSG-szabály javítása után bejut |
+| 2 | `~/backup.sh` | friss mentés | lefutott |
+| 3 | `git fetch --tags`, `git checkout v0.9.0`, `git describe --tags` | `v0.9.0` | `v0.9.0` |
+| 4 | `time docker compose up -d --build` | az api újraépül és újraindul, a db és a caddy fut tovább | 3 p 26 mp (a build kb. 198 mp: a dokumentáció is a build-kontextus része, ezért nem a cache-ből jött); a `db` és a `caddy` 32 órája futott tovább |
+| 5 | `curl …/health` | `Healthy` | az indulás pillanatában üres válasz (az API még nem állt fel), egy perccel később `Healthy` |
+| 6 | Böngészőben belépés `tomi@pelda.hu`-ként | az adatok megvannak | a fejlesztő szerint rendben |
+
+- **E4 – megfigyelés:** két nappal a telepítés után az SSH időtúllépéssel elakadt, mert a fejlesztő otthoni IP-címe megváltozott, és az NSG a 22-es portot csak a régi címről engedte (review A-04). Javítás a Portalon: az SSH-szabály forrása a jelenlegi saját IP-cím; a runbook „Hibakeresés” része ezt már leírta. A weboldal közben végig elérhető volt.
+- **Eredmény:** **PASS.** A frissítés a runbook szerint, adatvesztés nélkül sikerült; a leállás az API újraindulásának néhány másodperce volt.
+
+## MT-08 – Kiadás előtti teljes kézi teszt (`v1.0.0`)
+
+- **Cél:** a `v1.0.0` tag előtt minden fő use case (US-1 – US-6) és minden funkció egyszer, a célkörnyezetben; benne a demóforgatókönyv időmért végigjátszása ([demo_script.md](../06_release/demo_script.md)) és a README szerinti helyi indítás.
+- **Környezet:** az élő példány, a `release/v1.0.0` ág (`7a89027`, a javítások után `576a76b`), ASP.NET Core 10.0.16; laptop (asztali böngésző) és a fejlesztő telefonja mobilneten. Helyi indítás: a fejlesztő gépe, Docker Desktop.
+- **Adatok:** két eldobható fiók: `mt08a@example.com` (üres, a teszt elején regisztrálva) és `mt08b@example.com` (a `demo-seed.mjs` adataival: 35 tétel, köztük lejárt és hamarosan lejáró, 3 minimumszint, 3 listatétel). A teszt után mindkettő törölve a [delete-account.sql](../05_security_ops/delete-account.sql) szkripttel; ez a V-111 esetét (saját hozzávaló saját receptben) élőben is kezelte.
+- **Végrehajtó:** a fejlesztő (A–C); a helyi indítás: az MI. A részletes lista: a fejlesztő munkaanyaga (`mt08_tesztlista.md`, a repón kívül).
+
+| Rész | Tartalom | Idő | Eredmény |
+|---|---|---|---|
+| A | A demóforgatókönyv 11 lépése üres fiókból (előtte rossz meghívókóddal próbált regisztráció): kézi és mondatos bevitel, becsült lejárat, ajánlás hiánnyal, hiány a listára, főzés, chat, javaslat elfogadása, kipipálás, két hibahelyzet, kijelentkezés | 5 perc | PASS |
+| B | A demóban nem szereplő funkciók a feltöltött fiókon: keresés és szűrők (lejárt, hamarosan lejáró), módosítás, törlés; főzés 2 adagra (skálázás, a minimumszint alá csökkenés); minimumszint, javaslat elfogadása és elutasítása; kézi listatétel, keresés, törlés, nyomtatás; saját recept új, saját hozzávalóval; archiválás; receptötlet mentése; követő kérdés, új beszélgetés; „Nincs ilyen oldal” | 12 perc | **2 hiba** (E5, E6), javítva, újrapróbálva: PASS |
+| C | Telefon, mobilnet: rossz jelszó (H4), alsó menüsáv mind az öt oldalon, sötét téma, kijelentkezés | 2 perc | PASS |
+| Helyi | Friss klón (`release/v1.0.0`), `cp .env.example .env`, `docker compose build --no-cache --pull`, `up -d`, majd `demo-seed.mjs` | 73 mp az első `Healthy`-ig | PASS – a seed 0-s kódkal, 8 elkészíthető recept; az alapimage-ek már a gépen voltak, tiszta gépen a letöltésük hozzáadódik |
+
+- **E5 – zavaró (javítva, `dfefaba`):** a receptötletből mentett receptben a tejföl és a finomliszt 0-val jelent meg (az adatbázisban 0,2 g, illetve 0,02 g). A chat ötletében a mennyiség nem illő egységben állt; az „Új recept” űrlap ezt jelezte, de a választóban az első illő egységet (g) mutatta, és mentéskor csendben ezzel küldte el az eredeti számot. Javítás: a nem illő sor egysége „Válassz…”, és amíg nincs kiválasztva, a mentés nem indul el ([V-114](../07_ai/verification_log.md)).
+- **E6 – kozmetikai (javítva, `576a76b`):** a bevásárlólista nyomtatási képén a minimumszintek és a javaslatok is megjelentek; most csak a lista.
+- **Újrapróba (a javítások kitelepítése után, `576a76b`):** a fejlesztő a receptötlet mentését és a nyomtatási előnézetet megismételte: rendben.
+- **Eredmény:** **PASS** a két javítás után.
+
+## MT-09 – A kipipált tételek az élő példányon (Stretch 2)
+
+- **Cél:** a freeze utáni kivétel (Stretch 2) kézi ellenőrzése a célkörnyezetben, a kitelepítés után.
+- **Környezet:** az élő példány, `release/v1.0.0` @ `b1caefa` (frissítés előtt mentés; a build 253 mp; `/health`, HSTS, 308-as átirányítás, zárt 8080/5432, az új végpont bejelentkezés nélkül 401).
+- **Adatok:** a `tomi@pelda.hu` bemutatófiók; utána a fiók mentés után törölve ([delete-account.sql](../05_security_ops/delete-account.sql)) és a `demo-seed.mjs`-sel újratöltve (runbook 9. lépés: 35 tétel, 3 minimumszint, 3 listatétel; 8 elkészíthető és 10 majdnem elkészíthető recept).
+- **Végrehajtó:** a fejlesztő; a kitelepítés és a technikai ellenőrzés: az MI.
+- **Lépések:** a két gomb helye és tiltása; kipipált tétel mennyiséggel és mennyiség nélkül → „Pipáltak készletre vétele” → Készlet oldal a javaslatokkal és az üzenettel → a hiányzó mennyiség hibája, pótlása, jóváhagyás → a tételek a készletben, becsült lejárattal; a pipa nélküli tétel a listán marad; „Pipáltak törlése” Mégse, majd OK.
+- **Eredmény:** **PASS**.

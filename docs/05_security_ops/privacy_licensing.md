@@ -19,9 +19,9 @@ Böngésző → API (`/api/v1`, session-cookie) → PostgreSQL ugyanazon a gépe
 
 ## Megőrzés és törlés
 
-- Az adat a fiók törléséig megmarad. A felületen fióktörlés nincs (Ismert korlátok); kérésre az üzemeltető törli a felhasználót; ez láncban törli a háztartását és annak minden adatát (a háztartás a felhasználóra, a háztartáshoz kötött táblák a háztartásra hivatkoznak `ON DELETE CASCADE`-del, [data_model.md](../03_design/data_model.md)).
+- Az adat a fiók törléséig megmarad. A felületen fióktörlés nincs (Ismert korlátok); kérésre az üzemeltető törli a felhasználót a háztartásával és annak minden adatával együtt, a [delete-account.sql](delete-account.sql) szkripttel ([deploy_runbook.md](deploy_runbook.md) „Élő példány” 9.). A háztartás a felhasználóra, a háztartáshoz kötött táblák a háztartásra hivatkoznak `ON DELETE CASCADE`-del ([data_model.md](../03_design/data_model.md)), de egyetlen `DELETE` nem elég: ha a háztartás saját hozzávalója a saját receptjében szerepel, a recepthozzávaló `NO ACTION` kulcsa megállítja ([V-111](../07_ai/verification_log.md)); a szkript ezért sorrendben töröl, és integrációs teszt ellenőrzi.
 - A napló a konténer kimenete: a konténer újralétrehozásával törlődik.
-- Az UAT után a próba-adatbázist a fejlesztő törli ([uat.md](../04_quality/uat.md)); az élő példányon a résztvevők fiókjait egyenként (a fenti láncolt törléssel), mert ott a bemutató adat megmarad.
+- Az UAT után a próba-adatbázist a fejlesztő törli ([uat.md](../04_quality/uat.md)); az élő példányon a résztvevők fiókjait egyenként (a fenti szkripttel), mert ott a bemutató adat megmarad.
 - **Az élő példány** bemutatási célú: a regisztrációhoz meghívókód kell, és kitalált adatot vár. Az adatbázist a napi mentés (7 napos megőrzés, ugyanazon a VM-en, csak az üzemeltető fér hozzá) őrzi; a példány a mentésekkel együtt 2027. jan. 22. után törlődik ([deploy_runbook.md](deploy_runbook.md), „Élő példány (Azure)”).
 
 ## Hozzáférés

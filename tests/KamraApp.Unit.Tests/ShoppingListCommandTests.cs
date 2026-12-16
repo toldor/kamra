@@ -1,8 +1,10 @@
 using KamraApp.Application.Common;
 using KamraApp.Application.Ingredients;
+using KamraApp.Application.ItemProposals;
 using KamraApp.Application.Pantry;
 using KamraApp.Application.ShoppingList;
 using KamraApp.Domain.Ingredients;
+using KamraApp.Domain.ItemProposals;
 using KamraApp.Domain.Pantry;
 using KamraApp.Domain.Quantities;
 using KamraApp.Domain.ShoppingList;
@@ -29,6 +31,7 @@ public class ShoppingListCommandTests
     private readonly NoIngredientLocks _locks = new();
     private readonly FakeIngredients _ingredients = new(Tej, Tejfol, Oregano, Olaj);
     private readonly FakePantryTotals _pantry = new();
+    private readonly FakeProposals _proposals = new();
 
     public ShoppingListCommandTests()
     {
@@ -303,6 +306,102 @@ public class ShoppingListCommandTests
         list.Single(i => i.Name == "tejföl").Minimum.Should().BeNull();
     }
 
+    [Fact]
+    public async Task S2_S4_checked_rows_become_proposals_and_leave_the_list_in_one_save_inside_their_locks()
+    {
+        await AddCheckedAsync(Tej, 1, "l");
+        await AddCheckedAsync(Olaj, null, null);
+        await AddAsync(Tejfol, 50, "g");
+        _locks.Locked.Clear();
+
+        await ProposeCheckedAsync();
+
+        _proposals.Items.Select(p => (p.IngredientId, p.State)).Should().BeEquivalentTo(
+            [(Tej.Id, ItemProposalState.Pending), (Olaj.Id, ItemProposalState.Pending)]);
+        _shopping.Items.Should().ContainSingle().Which.IngredientId.Should().Be(Tejfol.Id);
+        _locks.Locked.Should().Equal(Tej.Id, Olaj.Id);
+        _proposals.Saves.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task S3_a_proposal_has_the_rows_amount_or_none_and_the_categorys_estimated_expiry()
+    {
+        await AddCheckedAsync(Tej, 1, "l");
+        await AddCheckedAsync(Olaj, null, null);
+
+        var response = await ProposeCheckedAsync();
+
+        // 2026-10-18 + 7 days for dairy; "Egyéb" (olaj) has no estimate.
+        response.Items.Select(p => (p.Text, p.IngredientId, p.IngredientName, p.Amount, p.Unit, p.UnitMismatch, p.ExpiryDate, p.ExpiryEstimated))
+            .Should().BeEquivalentTo([
+                ("tej", (Guid?)Tej.Id, "tej", (decimal?)1m, (Unit?)Unit.L, false, (DateOnly?)new DateOnly(2026, 10, 25), true),
+                ("olaj", (Guid?)Olaj.Id, "olaj", (decimal?)null, (Unit?)null, false, (DateOnly?)null, false),
+            ]);
+        _proposals.Items.Select(p => (p.Amount, p.Unit, p.ExpiryDate)).Should().BeEquivalentTo([
+            ((decimal?)1m, (Unit?)Unit.L, (DateOnly?)new DateOnly(2026, 10, 25)),
+            ((decimal?)null, (Unit?)null, (DateOnly?)null),
+        ]);
+    }
+
+    [Fact]
+    public async Task S4_a_row_unchecked_or_deleted_while_waiting_for_the_lock_stays_as_it_is()
+    {
+        await AddCheckedAsync(Tej, 1, "l");
+        await AddCheckedAsync(Tejfol, 50, "g");
+        await AddCheckedAsync(Olaj, null, null);
+        _locks.Meanwhile = () =>
+        {
+            _shopping.Items.Single(i => i.IngredientId == Tej.Id).Update(false, null, null);
+            _shopping.Items.RemoveAll(i => i.IngredientId == Tejfol.Id);
+        };
+
+        var response = await ProposeCheckedAsync();
+
+        response.Items.Should().ContainSingle().Which.IngredientId.Should().Be(Olaj.Id);
+        _shopping.Items.Should().ContainSingle().Which.IngredientId.Should().Be(Tej.Id);
+    }
+
+    [Fact]
+    public async Task S2_without_checked_rows_of_the_household_nothing_changes()
+    {
+        await AddAsync(Tej, 1, "l");
+        var other = ShoppingListItem.Create(Guid.CreateVersion7(), Tejfol.Id, 50, Unit.G, Now);
+        other.Update(true, null, null);
+        _shopping.Items.Add(other);
+
+        var response = await ProposeCheckedAsync();
+
+        response.Items.Should().BeEmpty();
+        _shopping.Items.Should().HaveCount(2);
+        (_proposals.Items.Count, _proposals.Saves).Should().Be((0, 0));
+    }
+
+    [Fact]
+    public async Task S3_a_row_of_a_retired_ingredient_becomes_a_proposal_without_an_ingredient()
+    {
+        var retired = Ingredient.CreateSystem(Guid.CreateVersion7(), "regi-liszt", "régi liszt", Dimension.Mass, Category.DryGoods);
+        _shopping.Ingredients[retired.Id] = (retired.Name, retired.Dimension);
+        var row = ShoppingListItem.Create(HouseholdId, retired.Id, 1, Unit.Kg, Now);
+        row.Update(true, null, null);
+        _shopping.Items.Add(row);
+
+        var proposal = (await ProposeCheckedAsync()).Items.Should().ContainSingle().Which;
+
+        (proposal.Text, proposal.IngredientId, proposal.Amount, proposal.Unit, proposal.ExpiryDate, proposal.ExpiryEstimated)
+            .Should().Be(("régi liszt", (Guid?)null, (decimal?)1m, (Unit?)Unit.Kg, (DateOnly?)null, false));
+        _shopping.Items.Should().BeEmpty();
+    }
+
+    private async Task AddCheckedAsync(Ingredient ingredient, decimal? amount, string? unit)
+    {
+        await AddAsync(ingredient, amount, unit);
+        _shopping.Items.Single(i => i.IngredientId == ingredient.Id).Update(true, null, null);
+    }
+
+    private Task<SubmitItemProposalsResponse> ProposeCheckedAsync() =>
+        new ProposeCheckedItems(_shopping, _proposals, _ingredients, _locks, _pantry, new FixedHousehold(HouseholdId), new FixedTime(Now))
+            .ExecuteAsync(CancellationToken.None);
+
     private ShoppingSuggestion Suggest(Ingredient ingredient)
     {
         var suggestion = ShoppingSuggestion.Create(HouseholdId, ingredient.Id, SuggestionTrigger.Depleted, Now);
@@ -347,6 +446,27 @@ public class ShoppingListCommandTests
             Task.FromResult(visible.FirstOrDefault(i => i.Id == id));
     }
 
+    private sealed class FakeProposals : IItemProposalRepository
+    {
+        public List<ItemProposal> Items { get; } = [];
+
+        public int Saves { get; private set; }
+
+        public void AddRange(IEnumerable<ItemProposal> proposals) => Items.AddRange(proposals);
+
+        public Task<ItemProposal?> FindAsync(Guid householdId, Guid id, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<ItemProposal?> ReloadAsync(Guid householdId, Guid id, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<bool> TrySaveAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task SaveChangesAsync(CancellationToken cancellationToken)
+        {
+            Saves++;
+            return Task.CompletedTask;
+        }
+    }
+
     // Only the total matters for the minimum (US-5).
     private sealed class FakePantryTotals : IPantryRepository
     {
@@ -355,8 +475,9 @@ public class ShoppingListCommandTests
         public Task<decimal> TotalAsync(Guid householdId, Guid ingredientId, CancellationToken cancellationToken) =>
             Task.FromResult(Totals.GetValueOrDefault(ingredientId));
 
+        // The checked rows' proposals show no stock.
         public Task<IReadOnlyList<PantryEntry>> ListAsync(Guid householdId, PantryFilter filter, CancellationToken cancellationToken) =>
-            throw new NotSupportedException();
+            Task.FromResult<IReadOnlyList<PantryEntry>>([]);
 
         public Task<PantryEntry?> FindAsync(Guid householdId, Guid id, CancellationToken cancellationToken) =>
 

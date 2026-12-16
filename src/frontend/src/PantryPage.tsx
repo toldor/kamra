@@ -51,7 +51,12 @@ type Catalog =
 
 // US-1: the pantry with its filters, the new item form and the item editor. Expired and soon-expiring
 // items come first, because the backend orders by expiry date.
-export function PantryPage({ onSignedOut }: { onSignedOut: (notice: string) => void }) {
+// proposals: the checked shopping list rows' item proposals, brought here by the Bevásárlólista page (Stretch 2,
+// pipaltak_minispec S9); in memory only, like a sentence's (S10).
+export function PantryPage({ onSignedOut, proposals: fromShoppingList }: {
+  onSignedOut: (notice: string) => void
+  proposals?: ItemProposal[] | null
+}) {
   const [filter, setFilter] = useState(noFilter)
   const [byCategory, setByCategory] = useState(false)
   const [searchInput, setSearchInput] = useState('')
@@ -60,11 +65,13 @@ export function PantryPage({ onSignedOut }: { onSignedOut: (notice: string) => v
   const [catalog, setCatalog] = useState<Catalog>({ status: 'loading' })
   const [catalogTries, setCatalogTries] = useState(0)
   const [editing, setEditing] = useState<PantryItem | null>(null)
-  const [notice, setNotice] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(fromShoppingList
+    ? 'A kipipált tételekből tételjavaslatok lettek. Pótold a hiányzó mennyiséget, és hagyd jóvá őket.'
+    : null)
   // US-2: the quick entry shows only when the backend says it is on; any failure keeps it hidden (the manual
   // form always works). Each sentence gets a new proposal list (batch), so its heading takes the focus again.
   const [quickEntry, setQuickEntry] = useState(false)
-  const [proposals, setProposals] = useState<ItemProposal[]>([])
+  const [proposals, setProposals] = useState<ItemProposal[]>(fromShoppingList ?? [])
   const [batch, setBatch] = useState(0)
   // ui_polish_minispec 15.: the counts of the whole pantry, and the expired filter in the browser.
   const [totals, setTotals] = useState<PantryItem[] | null>(null)
@@ -192,6 +199,13 @@ export function PantryPage({ onSignedOut }: { onSignedOut: (notice: string) => v
     <main>
       <h1 tabIndex={-1}>Készlet</h1>
       <p role="status" className="notice">{notice}</p>
+      {/* UAT 2. kör K2: where a new item goes in, named above the two cards; outside the side column, so its
+          height (and whether it stays in view, 18.) does not change. */}
+      {quickEntry && (
+        <p className="hint">
+          Új tételt kétféleképp vehetsz fel: mondatban a »Mondatos bevitel« kártyán, vagy egyenként az »Új tétel« űrlapon.
+        </p>
+      )}
 
       {/* C3: the sentence panel, the filters, the new item form and the hint beside the list; stacked on a phone (C2). */}
       <div className="split">

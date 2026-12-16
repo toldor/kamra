@@ -33,4 +33,4 @@ A fő folyamat (bevitel → ajánlás → főzés → bevásárlólista) és ké
 ## Ismert korlátok
 
 - Az AI-lépésekhez valódi kulcs és internetkapcsolat kell; a CI és a tesztek csak csonkkal futnak, ezért a demóban látott AI-válasz szövege futásonként eltérhet.
-- A lépéseket a végpontok közti tesztek bejárják (az AI-lépéseket LLM-csonkkal); kézi, időmért végigjátszás a leadás előtt esedékes, és az eredménye ide kerül.
+- A lépéseket a végpontok közti tesztek bejárják (az AI-lépéseket LLM-csonkkal). **Kézi, időmért végigjátszás (2026-12-11/12, a fejlesztő, az élő példányon, `release/v1.0.0`, valódi AI-val):** a 11 lépés 5 perc alatt, hiba nélkül ([manual_tests.md](../04_quality/manual_tests.md) MT-08, A rész). Eltérés a forgatókönyvtől: a helyi telepítés helyett az élő példány, ezért a regisztrációhoz meghívókód kellett.

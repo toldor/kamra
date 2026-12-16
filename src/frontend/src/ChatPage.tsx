@@ -252,7 +252,8 @@ export function ChatPage({ conversation, onChange, onSignedOut }: {
       </div>
       <p>
         Kérdezd meg, mi van otthon, mi jár le hamarosan, mit főzhetsz, vagy mi van a bevásárlólistán. A válaszhoz csak a saját adataidat
-        nézem meg, és semmit nem módosítok.
+        nézem meg, és semmit nem módosítok. Vásárlást a <a href={routes.pantry}>Készlet</a> oldal mondatos bevitelével
+        rögzíthetsz.
       </p>
       <p className="hint">
         A beszélgetést nem mentjük el: másik oldalra lépve megmarad, de az oldal újratöltésekor vagy kijelentkezéskor újrakezdődik.

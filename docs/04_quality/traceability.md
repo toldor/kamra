@@ -69,6 +69,7 @@ Rövidítések a tesztoszlopban – Unit: `tests/KamraApp.Unit.Tests`, Int.: `te
 | US-5/3 | Elutasított javaslat csak feloldás és újabb csökkenés után jön vissza | 3. | – | – | Unit: ShoppingListTests, [ShoppingListCommandTests.cs](../../tests/KamraApp.Unit.Tests/ShoppingListCommandTests.cs); Int.: ShoppingListApiTests (P15) | Megvalósítva |
 | US-5/4 | Kézi bővítés, a receptből és a főzésből; kipipálás, törlés; összeadás; a kipipált tétel új mennyiséggel indul | 3. | `GET /shopping-list`, `POST /shopping-list/items`, `PUT`/`DELETE /shopping-list/items/{id}` | Bevásárlólista – A listád | Unit: ShoppingListTests; Int.: ShoppingListApiTests (P11, P12, P16); Vitest: ShoppingListPage.test.tsx; E2E: shopping.spec.ts | Megvalósítva |
 | US-5/5 | A lista tételei név szerint kereshetők | 3. | – (a böngészőben) | Bevásárlólista – A listád | Vitest: [ShoppingListPage.test.tsx](../../src/frontend/src/ShoppingListPage.test.tsx) | Megvalósítva |
+| US-5/6 | A kipipált tételek tételjavaslatként a Készlet oldalra (a sorok lekerülnek), vagy megerősítés után törlés (Stretch 2) | 3. | `POST /item-proposals/from-shopping-list`, `DELETE /shopping-list/items/{id}` | Bevásárlólista – A listád; Készlet – Javaslatok | Unit: [ShoppingListCommandTests.cs](../../tests/KamraApp.Unit.Tests/ShoppingListCommandTests.cs); Int.: ShoppingListApiTests (`Stretch2_*`); Vitest: [ShoppingListPage.test.tsx](../../src/frontend/src/ShoppingListPage.test.tsx); E2E: [shopping.spec.ts](../../tests/e2e/shopping.spec.ts) | Megvalósítva |
 
 ## US-6 – Chat asszisztens
 
@@ -91,10 +92,10 @@ Rövidítések a tesztoszlopban – Unit: `tests/KamraApp.Unit.Tests`, Int.: `te
 
 | # | Követelmény | Bizonyíték | Állapot |
 |---|---|---|---|
-| NF-1 | 360 px-es szélesség vízszintes görgetés nélkül; az e2e asztali Chrome-on és 360 px-en fut | Mind a 41 e2e teszt mindkét nézetben, a görgetés-ellenőrzéssel; képernyőképek: `docs/assets/*-360.png`, `docs/assets/v080-*.png` | Megvalósítva |
+| NF-1 | 360 px-es szélesség vízszintes görgetés nélkül; az e2e asztali Chrome-on és 360 px-en fut | Mind a 42 e2e teszt mindkét nézetben, a görgetés-ellenőrzéssel; képernyőképek: `docs/assets/*-360.png`, `docs/assets/v100-*.png` | Megvalósítva |
 | NF-2 | A felület nyelve magyar | Vitest-tesztek a pontos szövegekre; ux_flows | Megvalósítva |
 | NF-3 | Indítás `docker compose up`-pal 15 percen belül tiszta gépen | [manual_tests.md](manual_tests.md) MT-02: 1 p 26 mp; [deploy_runbook.md](../05_security_ops/deploy_runbook.md) | Megvalósítva |
 | NF-4 | Domain + Application sorlefedettség ≥ 80%, CI-ban mérve | CI `backend` job, a lefedettségi kapu | Megvalósítva |
 | NF-5 | Nincs secret a repóban; függőség-sérülékenységi vizsgálat a CI-ban | CI `secrets` (gitleaks), NuGet- és npm-audit ([V-51](../07_ai/verification_log.md)) | Megvalósítva |
 | NF-7 | Az ajánlás p95 ≤ 300 ms 10 párhuzamos felhasználónál (QA-5, S-3) | [performance.md](performance.md): p95 18–22 ms, 0 hiba; [V-103](../07_ai/verification_log.md) | Megvalósítva (mérve, nem CI-teszt) |
-| NF-6 | Felhasználói kipróbálás a célcsoporttal | [uat.md](uat.md) | Részben – az 1. kör kész ([uat.md](uat.md), „Eredmények – 1. kör”); a 2. kör a feature freeze után |
+| NF-6 | Felhasználói kipróbálás a célcsoporttal | [uat.md](uat.md) | Kész – két kör: nov. 1., 4 résztvevő, és nov. 30., az élő példányon, 3 résztvevő ([uat.md](uat.md), „Eredmények – 1. kör” és „Eredmények – 2. kör”) |

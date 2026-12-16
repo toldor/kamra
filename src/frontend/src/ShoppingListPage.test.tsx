@@ -465,3 +465,100 @@ describe('minimum levels', () => {
     expect(await screen.findByText('Még nem adtál meg minimumszintet.')).toBeTruthy()
   })
 })
+
+// Stretch 2 (pipaltak_minispec S7-S9).
+describe('checked items', () => {
+  const fromList = 'POST /api/v1/item-proposals/from-shopping-list'
+  const proposal = (name: string, amount: number | null, unit: string | null) => ({
+    id: `ip-${name}`, text: name, ingredientId: `i-${name}`, ingredientName: name, dimension: 'mass', amount, unit,
+    unitMismatch: false, expiryDate: '2026-12-18', expiryEstimated: true, expiryText: null, inStock: null,
+  })
+  const pantryRoutes = {
+    'GET /api/v1/categories': [ok([{ category: 'vegetables', shelfLifeDays: 3 }])],
+    'GET /api/v1/pantry-items': [ok([])],
+    // S5: the proposals show without the LLM too.
+    'GET /api/v1/item-proposals/availability': [ok({ enabled: false })],
+  }
+  const button = (name: string) => screen.getByRole('button', { name }) as HTMLButtonElement
+
+  it('offers both buttons under the hint and above the search, disabled while nothing is checked', async () => {
+    backend({ [list]: [ok([item('paprika', null), item('tej', null)])] })
+    render(<App />)
+
+    const toPantry = await screen.findByRole('button', { name: 'Pipáltak készletre vétele' })
+    const hint = screen.getByText('Amíg egy hozzávaló pipa nélkül a listán van, nem javaslom újra.')
+    const search = screen.getByRole('searchbox', { name: 'Keresés' })
+    expect(hint.compareDocumentPosition(toPantry) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(button('Pipáltak törlése').compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect([button('Pipáltak készletre vétele').disabled, button('Pipáltak törlése').disabled]).toEqual([true, true])
+  })
+
+  it('is not offered for an empty list', async () => {
+    backend()
+    render(<App />)
+
+    await screen.findByText('A listád üres. Vegyél fel tételt alább.')
+    expect(screen.queryByRole('button', { name: 'Pipáltak törlése' })).toBeNull()
+  })
+
+  it('deletes every checked item after the confirmation, and nothing without it', async () => {
+    const calls = backend({
+      [list]: [ok([item('paprika', null, true), item('tej', null, true), item('tejföl', null)]), ok([item('tejföl', null)])],
+      'DELETE /api/v1/shopping-list/items/l-paprika': [noContent],
+      // Deleted elsewhere meanwhile: not an error.
+      'DELETE /api/v1/shopping-list/items/l-tej': [{ status: 404, body: { code: 'SHOPPING_LIST_ITEM_NOT_FOUND', title: 'Nincs.' } }],
+    })
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
+    render(<App />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Pipáltak törlése' }))
+    expect(confirm).toHaveBeenCalledWith('Törlöd a kipipált tételeket a listáról (2 db)?')
+    // Cancelled: no write starts, so the button stays enabled, and nothing is sent later either.
+    expect(button('Pipáltak törlése').disabled).toBe(false)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(calls.filter((c) => c.key.startsWith('DELETE'))).toEqual([])
+
+    fireEvent.click(button('Pipáltak törlése'))
+
+    expect(await notice('Töröltem a kipipált tételeket a listáról.')).toBeTruthy()
+    expect(calls.filter((c) => c.key.startsWith('DELETE')).map((c) => c.key))
+      .toEqual(['DELETE /api/v1/shopping-list/items/l-paprika', 'DELETE /api/v1/shopping-list/items/l-tej'])
+    expect(screen.queryByText(/Nincs\./)).toBeNull()
+    confirm.mockRestore()
+  })
+
+  it('turns the checked items into proposals on the Készlet page, once', async () => {
+    const calls = backend({
+      [list]: [ok([item('paprika', { value: 500, unit: 'g' }, true), item('tej', null)]), ok([item('tej', null)])],
+      [fromList]: [ok({ items: [proposal('paprika', 500, 'g')] })],
+      ...pantryRoutes,
+    })
+    render(<App />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Pipáltak készletre vétele' }))
+
+    expect(await screen.findByRole('heading', { name: 'Javaslatok (1)' })).toBeTruthy()
+    expect(window.location.hash).toBe('#/')
+    expect(screen.getByRole('group', { name: '»paprika«' })).toBeTruthy()
+    expect(screen.getByText('A kipipált tételekből tételjavaslatok lettek. Pótold a hiányzó mennyiséget, és hagyd jóvá őket.')).toBeTruthy()
+    expect(count(calls, fromList)).toBe(1)
+
+    // Leaving the Készlet page drops them (S10: in memory only).
+    const menu = within(screen.getByRole('navigation', { name: 'Oldalak' }))
+    fireEvent.click(menu.getByRole('link', { name: 'Bevásárlólista' }))
+    await screen.findByRole('heading', { name: 'A listád' })
+    fireEvent.click(menu.getByRole('link', { name: 'Készlet' }))
+    await screen.findByRole('heading', { name: 'Tételek' })
+    expect(screen.queryByRole('heading', { name: /^Javaslatok/ })).toBeNull()
+  })
+
+  it('stays on the list and says so when the checked items were taken meanwhile', async () => {
+    backend({ [list]: [ok([item('paprika', null, true)]), ok([])], [fromList]: [ok({ items: [] })] })
+    render(<App />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Pipáltak készletre vétele' }))
+
+    expect(await notice('Nincs kipipált tétel a listádon.')).toBeTruthy()
+    expect(window.location.hash).toBe('#/bevasarlolista')
+  })
+})

@@ -24,6 +24,7 @@
 
   <ItemGroup>
     <None Include="..\..\docs\01_product\metrics.sql" Link="metrics.sql" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\docs\05_security_ops\delete-account.sql" Link="delete-account.sql" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

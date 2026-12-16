@@ -2,6 +2,27 @@
 
 A kiadások a [Semantic Versioning](https://semver.org/) szerint számozódnak; a `1.0.0` előtti változatok fejlesztési mérföldkövek. Minden kiadás git taggel jelölt.
 
+## [1.0.0] – 2026-12-12 – Végleges, leadott változat
+
+A leadott, azonosítható változat: az UAT 2. kör megértési észrevételeinek (K1–K3) javítása, a fióktörlő szkript és az ASP.NET Core biztonsági frissítése, valamint a feature freeze alóli egyetlen kivétel, a kipipált tételek készletre vétele (Stretch 2, a fejlesztő döntése). Részletek: [uat.md](../04_quality/uat.md) „Eredmények – 2. kör”, [P-40](../07_ai/prompt_log.md), [V-110 – V-115](../07_ai/verification_log.md).
+
+### Hozzáadva
+- Bevásárlólista: „Pipáltak készletre vétele” – a kipipált tételekből tételjavaslatok lesznek a Készlet oldal jóváhagyó paneljén (mennyiség a listáról, becsült lejárat), és lekerülnek a listáról; „Pipáltak törlése” – megerősítés után törli a kipipált tételeket. Új végpont: `POST /api/v1/item-proposals/from-shopping-list`. A feature freeze alóli kivétel indoka: [scope_contract.md](../01_product/scope_contract.md) 3. Korlátok / Idő ([P-42](../07_ai/prompt_log.md), [V-117](../07_ai/verification_log.md)).
+
+### Javítva
+- „Mit főzzek?”: az oldal kimondja az ajánlás szabályát – minden elkészíthető és legfeljebb két hozzávalóval hiányos recept megjelenik, a hamarosan lejáró tételeket felhasználók előrébb kerülnek (UAT 2. kör, K1).
+- Készlet: a cím alatt a két felvételi mód (mondatos bevitel, „Új tétel” űrlap), ha a mondatos bevitel be van kapcsolva (K2).
+- Kérdezz: a bevezető megmondja, hogy vásárlást a Készlet oldal mondatos bevitele rögzít, linkkel (K3).
+- „Új recept” a chat receptötletéből: a nem illő egységű sor (például a tejföl literben) egysége „Válassz…”, és a recept csak az egység kiválasztása után menthető; korábban az űrlap csendben grammal mentette az eredeti számot (MT-08, [V-114](../07_ai/verification_log.md)).
+- A bevásárlólista nyomtatási képén csak a lista szerepel, a javaslatok és a minimumszintek nem (MT-08).
+- Fióktörlés az üzemeltetőnek: `docs/05_security_ops/delete-account.sql` sorrendben törli a fiókot, a háztartást és minden adatát; egyetlen `DELETE` elakadt, ha a háztartás saját hozzávalója a saját receptjében szerepelt ([V-111](../07_ai/verification_log.md)). Integrációs teszt ellenőrzi.
+
+### Biztonság
+- ASP.NET Core 10.0.16: a `Microsoft.AspNetCore.*`, `Microsoft.EntityFrameworkCore.Design`, `Microsoft.Extensions.ApiDescription.Server` csomagok és a `dotnet-ef` 10.0.12-ről (GHSA-47j5-f64q-w7xc, CVE-2026-136581, [V-112](../07_ai/verification_log.md)); a futtatókörnyezet az image-ben van, ezért a runbook `docker compose build --pull`-lal épít.
+
+### Módosítva
+- A tesztfiók-betöltő (`tests/perf/demo-seed.mjs`) életszerű háztartást tölt be: 35 készlettétel, 3 minimumszint, 3 bevásárlólista-tétel; legalább 5 elkészíthető receptet ellenőriz. A `tomi@pelda.hu` mellett a bírálói `teszt_1@pelda.hu` fiókhoz is használható; az újratöltés a [deploy_runbook.md](../05_security_ops/deploy_runbook.md) „Élő példány” 9. lépésében.
+
 ## [0.9.0] – 2026-11-22 – Élő, nyilvános kitelepítés
 
 Élő, nyilvános HTTPS-kitelepítés (a témavezető 2026-11-21-i kérése) és a hozzá kellő kódoldali feltételek. Részletek: [ADR-0014](../02_architecture/adr/0014-elo-kitelepites-azure-caddy.md), [deploy_runbook.md](../05_security_ops/deploy_runbook.md) „Élő példány (Azure)”, [manual_tests.md](../04_quality/manual_tests.md) MT-05, MT-06, [P-36 – P-37](../07_ai/prompt_log.md), [V-105 – V-108](../07_ai/verification_log.md).

@@ -1063,8 +1063,10 @@ button.chip[aria-disabled='true']:hover {
 }
 
 /* ui_polish_minispec 11.: the printed shopping list - the page and its items, without the frame and the controls; the
-   check boxes stay (a ticked item prints ticked). */
+   check boxes stay (a ticked item prints ticked). MT-08: the suggestions and the minimum levels are not printed either. */
 @media print {
+  .suggestions,
+  .minimums,
   .band,
   .nav,
   button,

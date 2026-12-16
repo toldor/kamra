@@ -65,6 +65,11 @@ export function RecommendationsPage({ onSignedOut }: { onSignedOut: (notice: str
   return (
     <main>
       <h1 tabIndex={-1}>Mit főzzek?</h1>
+      {/* UAT 2. kör K1: the US-3 rule in words; soon-expiring items only set the order. */}
+      <p className="hint">
+        Minden receptet megmutatok, amelyhez megvan minden hozzávaló, vagy legfeljebb kettő hiányzik. Amelyik hamarosan
+        lejáró tételt használ fel, az előrébb kerül.
+      </p>
       {load.status === 'loading' && <LoadingRows />}
       {load.status === 'error' && (
         <div>

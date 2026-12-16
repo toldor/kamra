@@ -448,6 +448,69 @@ public class ShoppingListApiTests(KamraApiFactory factory)
         (await client.Http.DeleteAsync(RowPath(row), TestContext.Current.CancellationToken)).StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
+    [Fact]
+    public async Task Stretch2_checked_rows_become_proposals_that_are_approved_into_the_pantry()
+    {
+        var client = await ApiClient.SignedInAsync(factory);
+        await AddAsync(client, "tej", 500, "ml", 3);
+        await CheckAsync(client, await ReadAsync(await AddToListAsync(client, "tej", 1, "l")));
+        (await AddToListAsync(client, "tejföl", 50, "g")).EnsureSuccessStatusCode();
+
+        var response = await client.PostAsync(CheckedProposalsPath);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var proposal = (await ReadAsync(response)).GetProperty("items").EnumerateArray().Should().ContainSingle().Which;
+        (proposal.GetProperty("ingredientName").GetString(), proposal.GetProperty("amount").GetDecimal(), proposal.GetProperty("unit").GetString(),
+                proposal.GetProperty("expiryEstimated").GetBoolean(), proposal.GetProperty("expiryDate").GetString())
+            .Should().Be(("tej", 1m, "l", true, Today.AddDays(7).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)));
+        // S3: what is already at home, as for a sentence's proposal.
+        var stock = proposal.GetProperty("inStock");
+        (Amount(stock.GetProperty("amount")), stock.GetProperty("itemCount").GetInt32()).Should().Be(((500m, "ml"), 1));
+        (await ListAsync(client)).Should().Equal(("tejföl", 50m, "g", false));
+
+        (await client.PostAsync($"/api/v1/item-proposals/{proposal.GetProperty("id").GetGuid()}/approve",
+            new { ingredientId = await IngredientIdAsync(client, "tej"), amount = 1, unit = "l", expiryDate = Today.AddDays(7) }))
+            .StatusCode.Should().Be(HttpStatusCode.Created);
+        (await PantryAsync(client)).Should().Equal(("tej", 500m), ("tej", 1000m));
+    }
+
+    [Fact]
+    public async Task Stretch2_two_requests_at_once_propose_a_checked_row_once()
+    {
+        var client = await ApiClient.SignedInAsync(factory);
+        await CheckAsync(client, await ReadAsync(await AddToListAsync(client, "tej", null, null)));
+
+        var responses = await Task.WhenAll(client.PostAsync(CheckedProposalsPath), client.PostAsync(CheckedProposalsPath));
+
+        responses.Select(r => r.StatusCode).Should().AllBeEquivalentTo(HttpStatusCode.OK);
+        var counts = new List<int>();
+        foreach (var r in responses)
+        {
+            counts.Add((await ReadAsync(r)).GetProperty("items").GetArrayLength());
+        }
+
+        counts.Should().BeEquivalentTo([1, 0]);
+        (await ListAsync(client)).Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Stretch2_another_households_checked_rows_stay_on_its_list()
+    {
+        var owner = await ApiClient.SignedInAsync(factory);
+        await CheckAsync(owner, await ReadAsync(await AddToListAsync(owner, "tej", 1, "l")));
+        var other = await ApiClient.SignedInAsync(factory);
+
+        var response = await other.PostAsync(CheckedProposalsPath);
+
+        (await ReadAsync(response)).GetProperty("items").GetArrayLength().Should().Be(0);
+        (await ListAsync(owner)).Should().Equal(("tej", 1m, "l", true));
+    }
+
+    private const string CheckedProposalsPath = "/api/v1/item-proposals/from-shopping-list";
+
+    private static async Task CheckAsync(ApiClient client, JsonElement row) =>
+        (await client.PutAsync(RowPath(row), new { @checked = true })).EnsureSuccessStatusCode();
+
     // CAP-08 invariant for the client's household: every item's quantity is the sum of its movements, never negative.
     private async Task<bool> QuantitiesMatchTheLogAsync(ApiClient client)
     {
