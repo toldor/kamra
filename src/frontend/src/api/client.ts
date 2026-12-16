@@ -230,6 +230,9 @@ export const api = {
 
   submitItemProposals: (text: string) => json<{ items: ItemProposal[] }>(write('POST', '/item-proposals', { text })),
 
+  // Stretch 2 (pipaltak_minispec S1): the checked shopping list rows become proposals and leave the list.
+  proposeCheckedItems: () => json<{ items: ItemProposal[] }>(write('POST', '/item-proposals/from-shopping-list')),
+
   // ADR-0007: a repeat returns the first approval's pantry item.
   approveItemProposal: (id: string, request: AddPantryItemRequest) =>
     json<PantryItem>(write('POST', `/item-proposals/${id}/approve`, request)),

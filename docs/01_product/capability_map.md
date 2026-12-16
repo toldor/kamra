@@ -54,7 +54,7 @@ Céldátumok a [scope_contract.md](scope_contract.md) ütemezése szerint; ha az
 - **Csúszás esetén** először a CAP-06 szűkül; az 1. és a 2. lépcső képességei védettek. (2026-11-07: a fejlesztő döntése szerint nem szűkül, az ütemezés csúszik – [scope_contract.md](scope_contract.md), Vágási szabály.)
 - **Stretch** (nem vállalt, csak ha a 3. lépcső a nov. 20-i feature freeze előtt kész és zöld):
   - *AI-receptötlet mentése jóváhagyással:* **megvalósítva** (`v0.7.0`, nov. 16.) – a Kérdezz oldalról az „Új recept” űrlapra, „AI-javasolt” címkével.
-  - *Kipipált bevásárlólista-tételből készletbevitel:* a készletbevitel e nélkül is működik; ez a kör zárását kényelmesíti.
+  - *Kipipált bevásárlólista-tételből készletbevitel:* **megvalósítva** (`v1.0.0`, dec. 15., a freeze utáni kivétel – [scope_contract.md](scope_contract.md) 3. Korlátok / Idő); a kipipált tételek tételjavaslatként a Készlet oldal jóváhagyó paneljére kerülnek.
   - *Kinézet és kezelhetőség:* **megvalósítva** (`v0.8.0`).
   - *Heti e-mail:* nem készül el (a fejlesztő döntése, 2026-11-21), továbbfejlesztési lehetőség ([scope_contract.md](scope_contract.md)).
 - Az AI-os helyettesítés és adagjavaslat a témavezetővel egyeztetett szűkítés szerint továbbfejlesztési lehetőség ([scope_contract.md](scope_contract.md)).

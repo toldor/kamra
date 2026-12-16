@@ -32,7 +32,7 @@ A bevásárlólistán szereplő hozzávaló, opcionális mennyiséggel; egy hozz
 _Avoid_: kosárelem, bevásárlási tétel
 
 **Tételjavaslat**:
-Az AI által szabad szövegből kinyert, még nem végleges készlettétel, amely csak a felhasználó jóváhagyásával (vagy javításával) válik a készlet részévé.
+Még nem végleges készlettétel – az AI által szabad szövegből kinyert, vagy a bevásárlólista egy kipipált tételéből készült –, amely csak a felhasználó jóváhagyásával (vagy javításával) válik a készlet részévé.
 _Avoid_: parse eredmény, AI tétel
 
 **Készletbevitel**:

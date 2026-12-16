@@ -11,9 +11,13 @@ internal sealed class NoIngredientLocks : IIngredientLocks
 {
     public List<Guid> Locked { get; } = [];
 
+    // What another request did while this one waited for the lock.
+    public Action? Meanwhile { get; set; }
+
     public Task LockAsync(Guid householdId, IReadOnlyCollection<Guid> ingredientIds, CancellationToken cancellationToken)
     {
         Locked.AddRange(ingredientIds);
+        Meanwhile?.Invoke();
         return Task.CompletedTask;
     }
 }

@@ -274,21 +274,20 @@ public class RecipesApiTests(KamraApiFactory factory)
 
         await using (var single = await connection.BeginTransactionAsync(ct))
         {
-            var delete = () => Command(connection, """DELETE FROM "AspNetUsers" WHERE "Email" = @email""", email).ExecuteNonQueryAsync(ct);
+            var delete = () => ExecuteAsync(connection, """DELETE FROM "AspNetUsers" WHERE "Email" = @email""", email, ct);
             (await delete.Should().ThrowAsync<PostgresException>()).Which.SqlState.Should().Be(PostgresErrorCodes.ForeignKeyViolation);
             await single.RollbackAsync(ct);
         }
 
         await using (var script = await connection.BeginTransactionAsync(ct))
         {
-            await Command(connection, "CREATE TEMP TABLE accounts_to_delete (email text) ON COMMIT DROP").ExecuteNonQueryAsync(ct);
-            await Command(connection, "INSERT INTO accounts_to_delete VALUES (@email)", email).ExecuteNonQueryAsync(ct);
-            var sql = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "delete-account.sql"), ct);
-            await Command(connection, sql).ExecuteNonQueryAsync(ct);
+            await ExecuteAsync(connection, "CREATE TEMP TABLE accounts_to_delete (email text) ON COMMIT DROP", null, ct);
+            await ExecuteAsync(connection, "INSERT INTO accounts_to_delete VALUES (@email)", email, ct);
+            await ExecuteAsync(connection, await DeleteAccountScriptAsync(ct), null, ct);
             await script.CommitAsync(ct);
         }
 
-        var left = Command(connection, """
+        await using var left = Command(connection, """
             SELECT (SELECT count(*) FROM "AspNetUsers" WHERE "Email" = @email)
                  + (SELECT count(*) FROM "Households" WHERE "Id" = @household)
                  + (SELECT count(*) FROM "Ingredients" WHERE "HouseholdId" = @household)
@@ -297,6 +296,30 @@ public class RecipesApiTests(KamraApiFactory factory)
         left.Parameters.AddWithValue("household", householdId);
         (await left.ExecuteScalarAsync(ct)).Should().Be(0L);
         (await RecipesAsync(kept)).Should().Contain(r => r.GetProperty("id").GetGuid() == keptRecipe);
+    }
+
+    // Review S5 (2026-12-12): the script lists the household tables by hand, so a new table with a HouseholdId
+    // fails here, not on the live instance.
+    [Fact]
+    public async Task The_account_deletion_script_deletes_from_every_table_with_a_household()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var scope = factory.Services.CreateScope();
+        var tables = await scope.ServiceProvider.GetRequiredService<KamraDbContext>().Database.SqlQuery<string>(
+                $"""SELECT table_name AS "Value" FROM information_schema.columns WHERE table_schema = 'public' AND column_name = 'HouseholdId'""")
+            .ToListAsync(ct);
+        var script = await DeleteAccountScriptAsync(ct);
+
+        tables.Should().NotBeEmpty().And.OnlyContain(table => script.Contains($"DELETE FROM \"{table}\" ", StringComparison.Ordinal));
+    }
+
+    private static Task<string> DeleteAccountScriptAsync(CancellationToken ct) =>
+        File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "delete-account.sql"), ct);
+
+    private static async Task ExecuteAsync(NpgsqlConnection connection, string sql, string? email, CancellationToken ct)
+    {
+        await using var command = Command(connection, sql, email);
+        await command.ExecuteNonQueryAsync(ct);
     }
 
     private static NpgsqlCommand Command(NpgsqlConnection connection, string sql, string? email = null)

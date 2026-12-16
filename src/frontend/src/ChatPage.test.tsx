@@ -202,7 +202,7 @@ describe('the Kérdezz menu item', () => {
     const calls = backend(false)
     render(<App />)
 
-    await screen.findAllByRole('link', { name: 'Készlet' })
+    await within(await screen.findByRole('navigation', { name: 'Oldalak' })).findByRole('link', { name: 'Készlet' })
     await waitFor(() => expect(calls.some((c) => c.key === 'GET /api/v1/chat/availability')).toBe(true))
     expect(screen.queryByRole('link', { name: 'Kérdezz' })).toBeNull()
   })
@@ -211,7 +211,7 @@ describe('the Kérdezz menu item', () => {
     fakeBackend({ 'GET /api/v1/auth/me': [ok({ email: 'tomi@example.com', householdId: 'h-1' })] })
     render(<App />)
 
-    await screen.findAllByRole('link', { name: 'Készlet' })
+    await within(await screen.findByRole('navigation', { name: 'Oldalak' })).findByRole('link', { name: 'Készlet' })
     expect(screen.queryByRole('link', { name: 'Kérdezz' })).toBeNull()
   })
 })
