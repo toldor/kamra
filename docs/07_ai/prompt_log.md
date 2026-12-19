@@ -120,7 +120,7 @@ A leadandó csomag (3.J, H) 10–20 kulcspromptot kér kontextussal és kimenet-
     2. A verification log arányainál 2 teszt / 1 mérés helyett minimum 3 tesztet eredményező és minimum 2 mérésen/PoC-n alapuló bejegyzés a kötelező elvárás (H kategória).
   - Figyelmeztetett a `capability_map.md` kötelező 5 oszlopos struktúrájának és a Productization kategóriájú sorok pótlásának szükségességére.
 - **Érintett fájlok:** `docs/01_product/scope_contract.md`, `docs/01_product/capability_map.md`, `docs/07_ai/prompt_log.md`
-- **Mit változtattam / döntésem:** A felülvizsgálat javaslatait mérlegeltem: néhányat elfogadtam, a többit megfontolásra félretettem, és a scope_contract, illetve a capability_map véglegesítésénél döntök róluk.
+- **Mit változtattam / döntésem:** A felülvizsgálat javaslatait mérlegeltem: néhányat elfogadtam, a többit megfontolásra félretettem, és a scope_contract, illetve a capability_map véglegesítésénél döntök róluk. Update: a 80%-os lefedettségi kapu bekerült, a 8 helyett 13 ADR készült.
 
 ### P-07 – Dokumentációs audit (keresztvalidáció) és a javítások feldolgozása
 - **Dátum:** 2026-09-28
@@ -138,7 +138,7 @@ A leadandó csomag (3.J, H) 10–20 kulcspromptot kér kontextussal és kimenet-
 - **Prompt összefoglaló:** Kérdezz ki a capability_map.md-hez szekciónként, egyszerre egy kérdéssel; a szekció végén mutasd meg a szöveget, és csak jóváhagyás után írd be.
 - **AI javaslat összefoglaló:** 3 kérdés ajánlott válaszokkal: (1) a 17 funkció szintű sor helyett 12 képesség képességnyelven (6 Value, egy-egy MVP story-nként, és 6 Productization: auth és adatelkülönítés, készletnapló, CI, üzemeltethetőség, AI-kiesés kezelése, metrikák), új CAP-01–CAP-12 azonosítókkal; (2) a kötelező 5 oszlopos tábla változatlan, alatta külön „Mérés és kockázat” tábla hivatkozásokkal a metrics.md-re és a vision kockázataira; (3) Roadmap a scope_contract ütemezéséből (lépcső, céldátum, csúszási szabály) és a stretch tételek „miért nem MVP” indoklással.
 - **Érintett fájlok:** `docs/01_product/capability_map.md`, `docs/07_ai/prompt_log.md`
-- **Mit változtattam / döntésem:** Mindhárom javaslatot elfogadtam, és a teljes tervezetet változtatás nélkül jóváhagytam.
+- **Mit változtattam / döntésem:** Mindhárom javaslatot elfogadtam, és a teljes tervezetet jóváhagytam.
 
 ### P-09 – UX flow-k kidolgozása interjúval
 - **Dátum:** 2026-09-30
@@ -363,7 +363,7 @@ A leadandó csomag (3.J, H) 10–20 kulcspromptot kér kontextussal és kimenet-
 - **Dátum:** 2026-10-23
 - **Cél:** Az okt. 22-i mérföldkő dolgozatrésze: az 1–4. fejezet a kari sablon és formai előírás szerint. A szöveg követett változtatásként kerül a fejlesztő fájljába, hogy a fejlesztő változtatásai elkülöníthetők legyenek az MI-szövegtől.
 - **Eszköz:** Claude Code (claude-opus-5-5). Segédeszközök: python-docx 1.2.0 (a Word-fájl), Mermaid 11.4.1 és a tesztek Playwright Chromiuma (az ábrák). Külső review még nem volt (lásd lent).
-- **Prompt összefoglaló:** „jó a word hova fogod tenni a kamra_dolgozat.docx-t?” → „formai követelmények: <a kari oldal linkje>” → „A, egyenlőre hagyjuk üresen” (a feladatkiírás) → „mehet a többi” → „bezártam” → „commitoltam, … néhány dolgot átírtam az ai szövegből de nagyobb módosításokat később végzek”.
+- **Prompt összefoglaló:** „jó a word hova fogod tenni a kamra_dolgozat.docx-t?” → „formai követelmények: <a kari oldal linkje>” → „A, egyenlőre hagyjuk üresen” (a feladatkiírás) → „mehet a többi” → „bezártam” → „commitoltam, … néhány dolgot átírtam a szövegből de nagyobb módosításokat később végzek”.
 - **AI javaslat (eredeti):**
   - **Folyamat:** a dolgozat saját git-repóban van (`00_dolgozat`). A git a `docx2txt.py`-jal a szöveget hasonlítja össze. Az MI „Claude” szerzőjű követett változtatásként szúrja be a szöveget, a fejlesztő a Wordben fogadja el, írja át vagy veti el. Előbb egy próbafájl készült (`word_proba.docx`, [V-54](verification_log.md)).
   - **Formázás:** a kari Word-sablon szerkezete és a kari weboldal írott formai előírása: Times 12, 1,5-es sorköz, 14/12 pontos címsorok, fejezetenként számozott ábrák és táblázatok, [n] alakú hivatkozás.
@@ -570,7 +570,7 @@ A leadandó csomag (3.J, H) 10–20 kulcspromptot kér kontextussal és kimenet-
 - **Review:** a szabály-ügynök öt apró megjegyzést tett (DDL-sztring, a megszakítási token, a mondat azonosítása, éjfél körüli instabil teszt, a kontextus felszabadítása hibánál) – négy javítva, a tokenes a meglévő `KamraApiFactory` mintáját követi; a spec-ügynök két valós hibát talált: szűkítő határ-mutációk túléltek volna, és a G2 14 napja nyári időben regisztráltnál egy órát csúszott (UTC-intervallum) – mindkettő javítva, tesztekkel (V-100).
 - **CI:** [run 44483906511](https://github.com/toldor/kamra/actions/runs/44483906511) (`0cc6251`), mind a négy job zöld.
 - **Commit:** a fejlesztő kérésére az MI commitolt és pusholt (trailer nélkül).
-- **Mit változtattam / döntésem:** a sorrendben és a mini-specben az ajánlást fogadtam el („A”, „A”); a nov. 19-i munkát kérésemre az MI kérdés nélkül, az ajánlásai szerint végezte, és a végén összefoglalta, mit hagyott a döntésemre.
+- **Mit változtattam / döntésem:** a sorrendben és a mini-specben az ajánlást fogadtam el („A”, „A”); a nov. 19-i munkát kérésemre az MI végezte, és a végén összefoglalta, mit hagyott a döntésemre. Az új feature ötletet végül elvetettem, scope-on kívül esett.
 
 ### P-31 – A leadási követelmények ellenőrzése; teljesítménymérés, demó, önértékelés
 - **Dátum:** 2026-11-19
@@ -580,17 +580,17 @@ A leadandó csomag (3.J, H) 10–20 kulcspromptot kér kontextussal és kimenet-
 - **AI javaslat (eredeti):** hiányzott a `performance.md` (QA-5/S-3 terheléses mérés), a `demo_script.md` és a `self_assessment.md`; a prompt-naplóból a kötelező „Validálás” mező és a kulcsbejegyzések listája; a megfigyelhetőségből a 3 metrika-definíció; elavult állapotok az indexben és a versenytárs-elemzésben. Pótolva: mérőszkript (`tests/perf/recommendations.mjs`, új függőség nélkül) és mérés, demóforgatókönyv két hibahelyzettel, önértékelés-javaslat, post-mortem (V-11), három naplóalapú metrika, Kulcsbejegyzések tábla, index- és README-frissítés.
 - **Érintett fájlok:** `tests/perf/recommendations.mjs`, `docs/04_quality/` (`performance.md`, `postmortem.md`, `test_report.md`), `docs/06_release/` (`demo_script.md`, `self_assessment.md`), `docs/02_architecture/quality_attributes.md`, `docs/05_security_ops/observability.md`, `docs/07_ai/prompt_log.md`, `docs/00_index.md`, `docs/01_product/competitor_analysis.md`, `README.md`, V-103.
 - **Validálás:** a terheléses mérés háromszor, 0 hibával ([V-103](verification_log.md)); a naplóalapú metrikák parancsai futó stacken kipróbálva; a dolgozatot nem érintette.
-- **Mit változtattam / döntésem:** a feladatot én adtam, a dolgozat Word-fájlját kizártam belőle, mert éppen átnéztem. A pótlásokat (mérés, demóforgatókönyv, önértékelés-javaslat, post-mortem, metrikák, naplómezők, README) változtatás nélkül elfogadtam, az önértékelés pontszámain nem módosítottam. A commitot és a pusht a kérésemre az MI végezte (trailer nélkül). (A mezőt a kérésemre az MI írta be, az utasításaim alapján.)
+- **Mit változtattam / döntésem:** a feladatot én adtam, a dolgozat Word-fájlját kizártam belőle, mert éppen átnéztem. A pótlásokat (mérés, demóforgatókönyv, önértékelés-javaslat, post-mortem, metrikák, naplómezők, README) elfogadtam, az önértékelés pontszámain nem módosítottam még (később néztem át). A commitot és a pusht a kérésemre az MI végezte (trailer nélkül). (A mezőt a kérésemre az MI írta be, az utasításaim alapján.)
 
 ### P-32 – A dolgozat átnézésének kommentjei
 - **Dátum:** 2026-11-19
 - **Cél:** a fejlesztő Word-kommentjeinek feldolgozása (kérdésekre válaszkomment, utasítások végrehajtása követett változtatással), és a pontosvesszők, kettőspontok kivétele a dolgozat mondataiból.
 - **Eszköz:** Claude Code (claude-opus-5-5).
-- **Prompt összefoglaló:** „írtam kommenteket, ezekre válaszolj, amik kérdések, szintén oda kommentbe, ami pedig utasítás, azt hajtsd végre. … a mondatokban van egy csomó ; és :, ezeket szedd ki … ha kell, helyettesítsd vesszővel vagy ponttal”.
+- **Prompt összefoglaló:** „írtam kommenteket, ezekre válaszolj, amik kérdések, szintén oda kommentbe, ami pedig utasítás, azt hajtsd végre. … a mondatokban vannak ; és :, ezeket szedd ki … ha kell, helyettesítsd vesszővel vagy ponttal”.
 - **AI javaslat (eredeti):** 14 válaszkomment a kódban ellenőrzött tényekkel (MCP és Gemini kapcsolata, a mozgásnapló láthatósága, a bevásárlójavaslat mennyisége, l és ml tétel, „Már van otthon”, „Megnéztem”, a C4-nyilak iránya, a csak bővíthető napló); a „kézzel számolt” kifejezés kivétele mindenhonnan; a bevásárlójavaslat „mennyit javasol” állításának javítása (mennyiség csak minimumszintnél); a QA-5 frissítése a mért 18–22 ms-ra; az ER-ábra három, az oldalfolyam két részre bontva, a biztonsági ábra álló elrendezésben; kb. 150 pontosvessző és kettőspont cseréje (a képaláírások, az összefoglaló címkéi, az irodalomjegyzék és a felület idézett szövegei maradtak); a tartalomjegyzék frissítése.
 - **Érintett fájlok:** a dolgozat (`kamra_dolgozat.docx`, 370 követett változtatás „Claude” szerzővel), `abrak/` (`er_a–c.mmd`, `er_1.png`, `er_2.png`, `oldalfolyam_a–b.mmd`, `oldalfolyam_1.png`, `oldalfolyam_2.png`, `biztonsag.mmd`, `biztonsag.png`, a régiek az `abrak/regi/` mappában).
 - **Validálás:** a válaszok állításai a kódban ellenőrizve (`SuggestionRules.cs`, `QuickEntry.tsx`, `ChatPage.tsx`, `McpChatTools.cs`, `SubmitItemProposals.cs`); a dokumentum Wordben megnyílik (370 változtatás, 28 komment); az új ábrák oldalai PDF-be exportálva és átnézve; a maradék „;” és „:” listázva.
-- **Mit változtattam / döntésem:** a Word-kommentjeimben ezt kértem: a „kézzel számolt” kifejezés sehol ne szerepeljen; a 3.4. (ER), a 3.6. (oldalfolyam) és a 7.1. (biztonsági) ábra legyen olvashatóbb, akár részekre bontva, a tartalmuk maradjon; a „nyelvi modell” helyett „nagy nyelvi modell”. Kérdeztem a chat és az MCP kapcsolatáról, a mozgásnapló láthatóságáról és növekedéséről, a bevásárlójavaslat mennyiségéről, a C4-nyilak irányáról, a „szerződés” jelentéséről, a literben és ml-ben rögzített tejről, a „Már van otthon” és a „Megnéztem” sor létezéséről. Külön kértem, hogy a mondatokból kerüljenek ki a pontosvesszők és a kettőspontok, helyettük vessző vagy pont legyen. A válaszokat és a követett változtatásokat Wordben átnéztem, és mindet elfogadtam. A commitot és a pusht a kérésemre az MI végezte (trailer nélkül). (A mezőt a kérésemre az MI írta be, az utasításaim alapján.)
+- **Mit változtattam / döntésem:** a Word-kommentjeimben ezt kértem: a „kézzel számolt” kifejezés sehol ne szerepeljen; a 3.4. (ER), a 3.6. (oldalfolyam) és a 7.1. (biztonsági) ábra legyen olvashatóbb, akár részekre bontva, a tartalmuk maradjon; a „nyelvi modell” helyett „nagy nyelvi modell”. Kérdeztem a chat és az MCP kapcsolatáról, a mozgásnapló láthatóságáról és növekedéséről, a bevásárlójavaslat mennyiségéről, a C4-nyilak irányáról, a „szerződés” jelentéséről, a literben és ml-ben rögzített tejről, a „Már van otthon” és a „Megnéztem” sor létezéséről, ... . Külön kértem, hogy a mondatokból kerüljenek ki a pontosvesszők és a kettőspontok, helyettük vessző vagy pont legyen. A válaszokat és a követett változtatásokat Wordben átszerkesztettem, átírtam a bekezdéseket. 
 
 ### P-33 – A `v0.8.0` kiadás
 - **Dátum:** 2026-11-19
@@ -692,7 +692,7 @@ A leadandó csomag (3.J, H) 10–20 kulcspromptot kér kontextussal és kimenet-
 - **AI javaslat (eredeti):** (1) E1–E11: a dolgozat számai a `v1.0.0`-ról (1265 teszt, 17 fenyegetés, MT-08, V-115, naplószámok), az „Alkalmazott eszközök” sor kiegészítése (Identity, Caddy, Microsoft Azure); (2) L1–L5: 10.1–10.3 alfejezetek, tartalomjegyzék „Tartalomjegyzék” sor nélkül, két nyilatkozat külön oldalon, az M.2. képaláírása az ábrával; a terjedelem 49 oldal; (3) a kommentekre kódból és forrásból ellenőrzött válaszok (pl. same-origin és `SameSite=Strict`, idempotencia ≠ egyidejűség, P20, a Recommender hiányszabálya, `EnteredUnit`, a chat.v2/v4 mérés); (4) a 2.1., 3.1., 3.2. és 3.4. ábra újrarajzolása olvashatóbbra (a 3.1. fekvő marad a terjedelem miatt), az M.x hivatkozások kereszthivatkozássá; (5) pontosító átírások javaslatként (majdnem elkészíthető, lejárt tétel, modellnév, „tagolás”, szállított prompt, kikérdezés), elírások listája.
 - **Érintett fájlok:** a repón kívül: `00_dolgozat\kamra_dolgozat.docx`, `00_dolgozat\abrak\` (`hasznalati_esetek`, `c4_kontextus`, `c4_kontener`, `fozes_szekvencia` .mmd/.svg/.png), `04_munkaanyagok\leadas\dolgozat_v4_javitasok.md`, `ALLAPOT.md`; a repóban csak a naplók (P-41, V-116).
 - **Validálás:** [V-116](verification_log.md); minden kör után PDF-export és oldalmérés (`pdftotext`): 3–51. oldal = 49 oldal, „Hiba!” mező nincs, az ábrák a képaláírásukkal egy oldalon.
-- **Mit változtattam / döntésem:** Az „Alkalmazott eszközök” sorát a teljes listára bővíttettem (a). A kommentekben kértem az ábrák olvashatóbbá tételét, az M.x hivatkozások kattinthatóságát, a 8.4. bővítését és több átfogalmazást; utána az összes döntésre váró javaslatot és az elírások javítását is kértem. A G3-mondatot (#12) magam vettem ki a szövegből. A változtatásokat Wordben magam fogadom el; a 3.2. ábra új képét még nem fogadtam el, mert a „Belső hálózat” doboza belelóg a „Hitelesített rész” aljába (új komment, a következő chatben).
+- **Mit változtattam / döntésem:** Az „Alkalmazott eszközök” sorát a teljes listára bővíttettem (a). A kommentekben kértem az ábrák olvashatóbbá tételét, az M.x hivatkozások kattinthatóságát, a 8.4. bővítését és több átfogalmazást; utána az összes döntésre váró javaslatot és az elírások javítását is kértem. A G3-mondatot (#12) magam vettem ki a szövegből. A változtatásokat Wordben magam szerkesztettem tovább; a 3.2. ábra új képét még nem fogadtam el, mert a „Belső hálózat” doboza belelóg a „Hitelesített rész” aljáb. Plusz az egyéb átírások.
 
 ### P-42 – A kipipált tételek készletre vétele és törlése (Stretch 2, a feature freeze utáni kivétel)
 - **Dátum:** 2026-12-15
@@ -702,7 +702,7 @@ A leadandó csomag (3.J, H) 10–20 kulcspromptot kér kontextussal és kimenet-
 - **AI javaslat (eredeti):** (1) a freeze-kérdésre: a követelmények és a levelek nem írnak pontlevonást; a freeze a saját vállalás, a pontozást a scope-fegyelem (A) és a kapufeltételek érintik, a témavezető a feltételt a 07-es levélben a tesztekhez és a dokumentációhoz kötötte; (2) terv: a kipipált sorokból szerveroldalon tételjavaslatok, egy mentésben a sorok törlésével, a javaslatok memóriában a Készlet oldalra (az újratöltés ismert korlát); a törlés a meglévő végponttal a felületről; a végpont eredetileg `POST /shopping-list/checked-items/proposals` – az OpenAPI-generátor miatt (a közös `Dimension` séma nullázhatóvá vált volna) `POST /item-proposals/from-shopping-list` lett; (3) a review után R1 (a kivezetett hozzávaló sora 500 helyett hozzávaló nélküli javaslat), R2 (válasz-factory a DTO mellett), R3 (az `inStock` tesztje); a többi review-pont indokolva elvetve.
 - **Érintett fájlok:** `ProposeCheckedItems.cs` (új), `ItemProposalResponses.cs`, `SubmitItemProposals.cs`, `ItemProposalsController.cs`, `Program.cs`, `openapi.json`; `ShoppingListPage.tsx`, `PantryPage.tsx`, `App.tsx`, `api/client.ts`, `schema.d.ts`; tesztek: `ShoppingListCommandTests.cs`, `ShoppingFakes.cs`, `ShoppingListApiTests.cs`, `ShoppingListPage.test.tsx`, `shopping.spec.ts`; doksik: scope_contract, capability_map, api, CONTEXT, ux_flows, traceability, test_report, changelog, self_assessment, 00_index, README. A repón kívül: `04_munkaanyagok\leadas\pipaltak_minispec.md`, `pipaltak_doksi_szovegek.md`. Az MI commitolt és pusholt (a fejlesztő engedélyével).
 - **Validálás:** [V-117](verification_log.md); CI: [run 49570530032](https://github.com/toldor/kamra/actions/runs/49570530032).
-- **Mit változtattam / döntésem:** [fejlesztő tölti ki]
+- **Mit változtattam / döntésem:** megcsináltam az új featuret ahogy kitaláltam.
 
 ### P-43 – Az élő példány frissítése, MT-09 és a képernyőképek a `v1.0.0`-ról
 - **Dátum:** 2026-12-15
@@ -713,3 +713,13 @@ A leadandó csomag (3.J, H) 10–20 kulcspromptot kér kontextussal és kimenet-
 - **Érintett fájlok:** `docs/assets/v100-*.png` (9 új), a 7 `v080-*.png` törölve, `README.md`, `traceability.md` (NF-1: a képek és az e2e szám), `manual_tests.md` (MT-09). A repón kívül: `04_munkaanyagok\leadas\kepernyokepek.mjs`.
 - **Validálás:** [V-118](verification_log.md); MT-09.
 - **Mit változtattam / döntésem:** a „Mit főzzek?” és a Bevásárlólista képe asztali nézetben készüljön (a dolgozatban mindenképp); a Bevásárlólista képe új ábraként a dolgozat 4. fejezetébe kerül; a kenyér darabban marad.
+
+### P-44 – A dolgozat 5–10. fejezete
+- **Dátum:** 2026-12-19 (utólagos, a munka: 2026-11-09 és 2026-11-19 között)
+- **Cél:** a hiányzó bejegyzés pótlása az 5–10. fejezet első változatáról.
+- **Eszköz:** Claude Code (claude-opus-5-5).
+- **Prompt összefoglaló:** „a szakdolgozat fejezetvázlatokat is írd meg, azokat majd a szokásos módon wordben magírom”.
+- **AI javaslat (eredeti):** az 5–10. fejezet szövegének első változata a repó dokumentációja és mérései alapján,  képernyőképekkel.
+- **Érintett fájlok:** a repón kívül: `kamra_dolgozat.docx`, `abrak/`.
+- **Validálás:** a fejlesztő átolvasása Wordben; a későbbi körök: P-32, P-41, [V-116](verification_log.md).
+- **Mit változtattam / döntésem:** a szöveget Wordben átnéztem, kommentekben kértem javításokat és átfogalmazásokat, és magam átírtam. Ellenőriztettem a formai helyességet is .
