@@ -8,6 +8,7 @@ Státusz: Accepted
 - A fejlesztő az UAT előtti módosítási listájában ([P-23](../../07_ai/prompt_log.md)) keresőt kért a Receptek és a Bevásárlólista oldalra. A vállalás eddig csak a készletnél írt elő keresést (US-1), az a szerveren fut (`GET /pantry-items?search=`).
 - Kényszer: másnap UAT, a backend és az API-szerződés nem változhat.
 - A két oldal minden tételt egyszerre tölt be, lapozás nincs (`GET /recipes`, `GET /shopping-list`); 20 induló recept van, plusz a háztartás saját receptjei.
+- Érintett minőségi attribútumok: használhatóság (gyors keresés a két oldalon), karbantarthatóság (a keresési szabály két helyen él).
 
 ## Decision
 

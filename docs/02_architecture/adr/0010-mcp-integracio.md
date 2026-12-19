@@ -28,11 +28,11 @@ Módosítva: 2026-11-11 (5. pont: az előzményüzenet hossza, a T1 `/code-revie
 1) **Külön MCP-konténer Streamable HTTP-vel, aláírt háztartás-tokennel** (a Claude Code előzetes javaslata, és az ADR-0004 eredeti terve) – előny: önálló folyamat, külső MCP-kliens is csatlakozhatna; hátrány: egy gépen, kívülről elzárva csak egy belső hitelesítési rést hoz (a háztartást a hálózaton kell átvinni, tokennel védeni), plusz host, Compose-szolgáltatás (az e2e-stackben is) és tesztek – kb. fél nap. Az eszközkód és az orchestrátor ugyanaz marad, a váltás csak a szállítás cseréje.
 2) **Külön konténer, sima `X-Household-Id` fejléccel** – előny: a legkevesebb kód a külön folyamatok közül; hátrány: az MCP-szerver hitelesítés nélküli adatvégpont lenne minden háztartásra, a védelem csak a hálózati elzártság (a reviewer is maradó kockázatként jelölte).
 3) **Eszközök MCP nélkül, közvetlen függvényhívással** (a reviewer 5b pontja) – előny: nincs új függőség; hátrány: nem teljesül a US-6 („MCP toolt használhat”) és a tématerv vállalása.
-4) **A böngésző mint orchestrátor** – hátrány: a modellkulcs vagy egy proxy a kliensre kerülne, a háztartás-kontextus a böngészőtől függene.
-5) **Külön AI-gateway szolgáltatás** – hátrány: egy felhasználási esetre újabb futtatható egység és határidő-kockázat.
+4) **A böngésző mint orchestrátor** – előny: a szerveren nem kell orchestrátor-kód; hátrány: a modellkulcs vagy egy proxy a kliensre kerülne, a háztartás-kontextus a böngészőtől függene.
+5) **Külön AI-gateway szolgáltatás** – előny: az LLM-hívások, a keret és a naplózás egy helyen, az API-tól függetlenül telepíthető; hátrány: egy felhasználási esetre újabb futtatható egység és határidő-kockázat.
 6) **Kézi JSON-RPC az SDK helyett** – előny: nincs új függőség; hátrány: a protokoll a 2026-07-28-i változattal is változott, a hivatalos SDK ezt követi; a kézi változat több száz sor tesztelendő kód.
-7) **`ModelContextProtocol.Core` 2.4.0** (a reviewer javaslata) – hátrány: 2026-11-07-én jelent meg; a 2.3.1 egy hete kint lévő javítókiadás ugyanabból a főváltozatból.
-8) **A beszélgetés tárolása a szerveren** – hátrány: új tábla, megőrzési és törlési szabály, több adat; a csak olvasó kérdés-válaszhoz nem kell.
+7) **`ModelContextProtocol.Core` 2.4.0** (a reviewer javaslata) – előny: a legfrissebb kiadás, később kell frissíteni; hátrány: 2026-11-07-én jelent meg; a 2.3.1 egy hete kint lévő javítókiadás ugyanabból a főváltozatból.
+8) **A beszélgetés tárolása a szerveren** – előny: a beszélgetés újratöltés után és másik eszközön is folytatható; hátrány: új tábla, megőrzési és törlési szabály, több adat; a csak olvasó kérdés-válaszhoz nem kell.
 
 ## Consequences
 

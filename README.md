@@ -21,7 +21,7 @@ A rendszer tervezett teljes működése (hogy ebből mi készült el, azt a „J
 
 ## Szakdolgozati kontextus
 
-**Szakdolgozat címe:** Intelligens kamra- és receptkezelő rendszer
+**Szakdolgozat címe:** Intelligens kamra- és receptkezelő rendszer AI-asszisztált készletnyilvántartással és lekérdezési funkcióval
 
 **Készítő:** Toldi Dorottya  
 **Képzés:** Gazdaságinformatikus BSc  
@@ -39,7 +39,7 @@ A projekt célja egy olyan mérnökileg ellenőrizhető rendszer megtervezése �
 4. főzés után következetesen frissíti a készletet;
 5. az AI-t csak ellenőrzött, validált és felhasználói jóváhagyással működő folyamatokban használja.
 
-## Jelenlegi állapot – 2026. december 12. (`v1.0.0`, végleges)
+## Jelenlegi állapot – 2026. december 19. (`v1.0.0`, végleges)
 
 Elkészült mindhárom lépcső: a determinisztikus mag, az egy mondatos bevitel és a csak olvasó chat, a receptötlet (Stretch 1), a kinézet bővítése (Stretch 3) és a kipipált tételek készletre vétele (Stretch 2, a freeze utáni kivétel). Az alkalmazás nyilvános, HTTPS-es élő példányon is fut (Azure VM, Caddy TLS-proxy, meghívókódos regisztráció; telepítés és visszaállítás kipróbálva: [kézi tesztek](docs/04_quality/manual_tests.md) MT-05, MT-06).
 
@@ -56,7 +56,7 @@ Elkészült mindhárom lépcső: a determinisztikus mag, az egy mondatos bevitel
 
 Az aktuális képességállapot: [capability map](docs/01_product/capability_map.md).
 
-A `v0.6.0` (chat, az UAT 1. kör javításai) nov. 12-én, a `v0.7.0` (receptötlet a chatből, Stretch 1) nov. 16-án, a `v0.8.0` (kinézet és kezelhetőség, a mérőszámok lekérdezése, CAP-12) nov. 19-én, a `v0.9.0` (élő, nyilvános HTTPS-kitelepítés, meghívókódos regisztráció) nov. 22-én, a `v1.0.0` (az UAT 2. kör észrevételeinek javítása, végleges változat) dec. 12-én elkészült. A feature freeze nov. 20. óta érvényes: csak javítás és dokumentáció kerül be. A felhasználói kipróbálás 2. köre nov. 30-án az élő példányon lezajlott (3 fő), a megértési észrevételei (K1–K3) a `v1.0.0`-ban javítva. Hátravan: **dec. 12–19.** a témavezetői kipróbálás az élő példányon, **dec. 19.** a hivatalos leadás. Az első felhasználói kipróbálás nov. 1-jén lezajlott ([UAT](docs/04_quality/uat.md)). A teljes ütemezés: [scope_contract.md](docs/01_product/scope_contract.md) (3. Korlátok / Idő).
+A `v0.6.0` (chat, az UAT 1. kör javításai) nov. 12-én, a `v0.7.0` (receptötlet a chatből, Stretch 1) nov. 16-án, a `v0.8.0` (kinézet és kezelhetőség, a mérőszámok lekérdezése, CAP-12) nov. 19-én, a `v0.9.0` (élő, nyilvános HTTPS-kitelepítés, meghívókódos regisztráció) nov. 22-én, a `v1.0.0` (az UAT 2. kör észrevételeinek javítása, végleges változat) dec. 16-án elkészült. A feature freeze nov. 20. óta érvényes: csak javítás és dokumentáció kerül be. A felhasználói kipróbálás 2. köre nov. 30-án az élő példányon lezajlott (3 fő), a megértési észrevételei (K1–K3) a `v1.0.0`-ban javítva. A hivatalos leadás napja **dec. 19.** Az első felhasználói kipróbálás nov. 1-jén lezajlott ([UAT](docs/04_quality/uat.md)). A teljes ütemezés: [scope_contract.md](docs/01_product/scope_contract.md) (3. Korlátok / Idő).
 
 ## Használat röviden
 
@@ -119,7 +119,7 @@ A chat nem módosít adatot; receptötletet adhat, amelyet a felhasználó az �
 
 ## Architektúra
 
-Megvalósult (v0.8.0): React-frontend, Web API, Application, Domain, Infrastructure (benne az LLM-adapter), PostgreSQL, MCP-szerver (az API folyamatában).
+Megvalósult (`v1.0.0`): React-frontend, Web API, Application, Domain, Infrastructure (benne az LLM-adapter), PostgreSQL, MCP-szerver (az API folyamatában).
 
 ```text
 React + TypeScript frontend
@@ -177,6 +177,9 @@ A teljes dokumentáció a repository `docs` könyvtárában található.
 
 ## Futtatás
 
+Ajánlom az élő linkről való elindítást, itt működik az összes funkció: https://kamra-demo.austriaeast.cloudapp.azure.com .
+A teszt fiók adatai a coospace-en csatolt zipben az ELO_PELDANY.txt-ben érhetők el.
+
 ### Gyors indítás (Docker Compose)
 
 Előfeltétel: [Docker Desktop](https://www.docker.com/products/docker-desktop/) (vagy Docker Engine + Compose v2), futó állapotban. Más nem kell.
@@ -195,7 +198,7 @@ Ezután nyisd meg: **http://localhost:8080** → *Regisztrálj* → e-mail-cím 
 - Állapot: `curl http://localhost:8080/health` → `Healthy`. Napló: `docker compose logs api`.
 - Leállítás: `docker compose down` (az adatok megmaradnak); minden adat törlése: `docker compose down -v`.
 - A `.env` csak a gépeden létezik, soha nem kerül a repóba. Helyi futtatáshoz a `.env.example` helykitöltő értékei elegendők; más környezetben cseréld le a jelszót.
-- **AI-funkciók:** a repó nem tartalmaz API-kulcsot, ezért helyben alapértelmezésben ki vannak kapcsolva (`Llm__Enabled=false`). Ilyenkor a Készlet oldalon nincs mondatos bevitel, és a menüből hiányzik a Kérdezz oldal. Ez nem hiba: a készlet, az ajánlás, a főzés, a bevásárlólista és a receptek teljesen működnek. Bekapcsolásuk saját Gemini API-kulccsal: a `.env`-ben `Llm__Enabled=true` és `Llm__ApiKey=<kulcs>`, majd `docker compose up -d`. Az élő példányon mindkét funkció be van kapcsolva.
+- **AI-funkciók:** a repó nem tartalmaz API-kulcsot, ezért helyben alapértelmezésben ki vannak kapcsolva (`Llm__Enabled=false`). Ilyenkor a Készlet oldalon nincs mondatos bevitel, és a menüből hiányzik a Kérdezz oldal. Ez nem hiba: a készlet, az ajánlás, a főzés, a bevásárlólista és a receptek teljesen működnek. Az élő példányon mindkét funkció be van kapcsolva. Bekapcsolásuk saját Gemini API-kulccsal: a `.env`-ben `Llm__Enabled=true` és `Llm__ApiKey=<kulcs>`, majd `docker compose up -d`. 
 
 ### Környezeti változók
 
@@ -257,7 +260,7 @@ Az e2e tesztekhez a tesztelt Api-t emelt bejelentkezési limittel érdemes indí
 | 2. lépcső | AI-alapú egy mondatos készletbevitel | Kész (`v0.5.0`, nov. 8.; eredeti cél: nov. 3.) |
 | 3. lépcső | Olvasási célú chat és mérési funkciók | Kész (`v0.6.0`, nov. 12.) |
 | Bővítések | Receptötlet a chatből (Stretch 1), kinézet és kezelhetőség (Stretch 3), a mérőszámok lekérdezése | Kész (`v0.7.0`, nov. 16.; `v0.8.0`, nov. 17–19.) |
-| Lezárás | Teljesítménymérés, demóforgatókönyv, önértékelés; élő, publikus HTTPS-kitelepítés; a felhasználói kipróbálás 2. köre; javított dolgozat és alkalmazás | Kész (nov. 20.: az első teljes dolgozat; nov. 22.: az élő példány, `v0.9.0`; nov. 30.: a felhasználói kipróbálás 2. köre; dec. 4.: a javított dolgozat; dec. 12.: a végleges változat, `v1.0.0`) |
+| Lezárás | Teljesítménymérés, demóforgatókönyv, önértékelés; élő, publikus HTTPS-kitelepítés; a felhasználói kipróbálás 2. köre; javított dolgozat és alkalmazás | Kész (nov. 20.: az első teljes dolgozat; nov. 22.: az élő példány, `v0.9.0`; nov. 30.: a felhasználói kipróbálás 2. köre; dec. 4.: a javított dolgozat; dec. 16.: a végleges változat, `v1.0.0`) |
 
 ## Biztonsági és minőségi alapelvek
 
