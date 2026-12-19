@@ -9,6 +9,7 @@ Státusz: Accepted
 - A kurzus-kiírás 3. pontja telepített, kipróbálható alkalmazást és ténylegesen végigpróbált telepítési útmutatót kér; a scope_contract ütemezése a dec. 4-ig tartó szakaszra „ellenőrzött telepítés másik gépen”-t ír. A korábbi telepítések (MT-02, MT-04) a fejlesztő gépén, helyben futottak; a [c4_context_container.md](../c4_context_container.md) „Tervezett célkörnyezet”-e: ugyanaz a Compose egy Linux VM-en, TLS-proxy konténerrel.
 - Kényszerek a kódból: a munkamenet-süti `Secure` és `SameSite=Strict` ([ADR-0006](0006-cookie-auth-identity.md)), ezért interneten TLS-végződtetés kell; az API maga szolgálja ki a SPA-t (egy konténer); a bejelentkezés és a regisztráció rate limitje IP-címenként számol, egy proxy mögött ez közös keret lenne ([api.md](../../03_design/api.md)); a mondatos bevitel és a chat a fizetős Gemini-keretet használja (előre fizetett 5 dollár, havi korlát 5 dollár, [privacy_licensing.md](../../05_security_ops/privacy_licensing.md)).
 - Erőforrás: az Azure for Students előfizetés (a GitHub Student Developer Packen át aktiválva) – engedélyezett régiók: denmarkeast, austriaeast, francecentral, swedencentral, switzerlandnorth; fizetős infrastruktúra nem elvárás (kurzus-kiírás 3. pont).
+- Érintett minőségi attribútumok: telepíthetőség ([QA-7](../quality_attributes.md)), biztonság (TLS, `Secure` süti, rate limit a proxy mögött, regisztráció; [threat_model.md](../../05_security_ops/threat_model.md)), költség (a fizetős Gemini-keret védelme).
 
 ## Decision
 

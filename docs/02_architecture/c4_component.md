@@ -40,7 +40,7 @@ flowchart TB
         subgraph infra["Infrastructure – a portok megvalósítása"]
             repo["Persistence<br/>(repositoryk, IngredientLocks,<br/>TransactionalSave, migrációk, seed)"]
             ident["Identity"]
-            llm["Llm – Gemini-adapterek<br/>(GeminiHttp, chat.v2, quick-entry.v3)"]
+            llm["Llm – Gemini-adapterek<br/>(GeminiHttp, chat.v4, quick-entry.v3)"]
         end
         mcp["McpServer – KamraTools (4 eszköz),<br/>McpChatTools (memóriabeli kliens)"]
     end

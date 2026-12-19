@@ -7,6 +7,7 @@ Státusz: Accepted
 
 - A fejlesztő a „Kamra stílusirányok” design-vásznon a C2 (mobil, keskeny) és a C3 (asztali) táblákat választotta: olívazöld fejsáv, rózsa kiemelés, Zilla Slab címek, IBM Plex Sans szöveg, név – pontozott vezetővonal – mennyiség sorok. Eddig az app rendszerbetűs, 28rem széles egyetlen oszlop volt.
 - Kényszerek: új npm-függőség csak jóváhagyással (AGENTS.md 2. pont); az [ux_flows](../../01_product/ux_flows.md) akadálymentességi minimuma (4,5:1 kontraszt, 44 px célok, látható fókusz); a magyar ő és ű; adatvédelem: az app nem küldhet kérést külső betűszolgáltatónak.
+- Érintett minőségi attribútumok: használhatóság és akadálymentesség (kontraszt, célméret, látható fókusz), adatvédelem (nincs külső betűszolgáltató).
 
 ## Decision
 

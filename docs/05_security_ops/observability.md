@@ -25,10 +25,10 @@ Egy kezelt üzleti hiba (409) és a kérés összefoglaló sora, ugyanazzal a `c
 | Esemény | Szint | Leírás |
 |---|---|---|
 | HTTP kérés/válasz | Information | Metódus, útvonal, státusz, időtartam |
-| LLM hívás | Information | Próbálkozásonként egy esemény: modell, promptverzió, a próbálkozás sorszáma, kimenet (`ok`, `invalid`, `timeout`, `unavailable`, `refused`), időtartam (ms), bemenő és kimenő token; a mondatos bevitelé és a chaté is (`quick-entry.v3`, `chat.v2`; [GeminiHttp.cs](../../src/backend/KamraApp.Infrastructure/Llm/GeminiHttp.cs)); a mondat, a kérdés, a válasz, az eszközeredmény és a kulcs nélkül. Egy chat-kérdés modellhívásait a `correlationId` köti össze. A kimenet legfeljebb 2048 token; ha a modell nem fejezi be a választ (`finishReason` nem `STOP`, például elérte a korlátot), a kimenet `invalid`. |
-| Validációs hiba | Warning | Hibakód, érintett mező |
-| Váratlan kivétel | Error | Kivétel típusa, correlationId |
-| Alkalmazás indulás | Information | Verzió, konfiguráció összegzés |
+| LLM hívás | Information | Próbálkozásonként egy esemény: modell, promptverzió, a próbálkozás sorszáma, kimenet (`ok`, `invalid`, `timeout`, `unavailable`, `refused`), időtartam (ms), bemenő és kimenő token; a mondatos bevitelé és a chaté is (`quick-entry.v3`, `chat.v4`; [GeminiHttp.cs](../../src/backend/KamraApp.Infrastructure/Llm/GeminiHttp.cs)); a mondat, a kérdés, a válasz, az eszközeredmény és a kulcs nélkül. Egy chat-kérdés modellhívásait a `correlationId` köti össze. A kimenet legfeljebb 2048 token a mondatos bevitelnél és 4096 a chatnél; ha a modell nem fejezi be a választ (`finishReason` nem `STOP`, például elérte a korlátot), a kimenet `invalid`. |
+| Elutasított kérés (kezelt 4xx hiba, például validációs hiba) | Warning | Hibakód (`ErrorCode`); az érintett mező csak a válasz `errors` részében van, a naplóba nem kerül ([AppExceptionHandler.cs](../../src/backend/KamraApp.Api/ErrorHandling/AppExceptionHandler.cs)) |
+| Váratlan kivétel és kezelt 5xx hiba (az LLM-kiesés 502-es és 503-as válasza) | Error | Hibakód (`ErrorCode`), a kivétel típusa, üzenete és stack trace-e, `correlationId`; a válaszba a stack trace soha, a váratlan kivétel üzenete sem kerül |
+| Alkalmazás indulás | Information | A keretrendszer saját sorai (`Microsoft.Hosting.Lifetime`): figyelt cím, környezet, tartalomgyökér; saját indulási esemény nincs, a verzió és a konfiguráció nem kerül a naplóba |
 
 ## Health Check
 
