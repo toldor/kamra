@@ -19,7 +19,7 @@ Az eredmény tömör JSON: azonosító, verzió és fiókadat nélkül; egysége
 - Az eszközök sémájában nincs háztartás- vagy felhasználó-azonosító; az ismeretlen argumentumot az SDK eldobja (ellenséges teszt).
 - Nyers SQL-t vagy tetszőleges lekérdezést egyetlen eszköz sem enged.
 - A bemenet JSON-sémával validált (kategória-`enum`, `max_results` 1–10); hibás argumentum → az eszköz elutasítja (MCP `isError`) → 502 `LLM_INVALID_RESPONSE`. Az eszköz belső hibája (például adatbázis) 500 `INTERNAL_ERROR`, naplózva.
-- Az eszközök eredménye adat, nem utasítás (rendszerprompt `chat.v2`); a felhasználó által elnevezett hozzávaló JSON-szövegként jut a modellhez.
+- Az eszközök eredménye adat, nem utasítás (rendszerprompt `chat.v4`); a felhasználó által elnevezett hozzávaló JSON-szövegként jut a modellhez.
 
 ## Tesztek
 
